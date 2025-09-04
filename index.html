@@ -1,0 +1,1266 @@
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三维激光扫描技术 | 智慧城市基础数据采集解决方案</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 引入Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0F3460', // 深蓝主色调
+            secondary: '#1A73E8', // 中蓝辅助色
+            accent: '#34A853', // 绿色强调色
+            light: '#E8F0FE', // 浅蓝背景色
+            dark: '#17202A', // 深色文本
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+      .gradient-overlay {
+        background: linear-gradient(180deg, rgba(15,52,96,0) 0%, rgba(15,52,96,0.8) 100%);
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease;
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .hero-glow {
+        box-shadow: 0 0 50px rgba(26, 115, 232, 0.5);
+      }
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -2px;
+        left: 0;
+        background-color: #34A853;
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+      .modal-backdrop {
+        backdrop-filter: blur(5px);
+      }
+    }
+  </style>
+
+  <!-- 额外样式 -->
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .hero-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231A73E8' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
+    .process-step::before {
+      content: '';
+      position: absolute;
+      left: -30px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #1A73E8;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+
+    .process-step::after {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #E8F0FE;
+      transition: all 0.5s ease;
+    }
+
+    .process-step:last-child::after {
+      display: none;
+    }
+
+    .process-step:hover::before {
+      transform: translateY(-50%) scale(1.3);
+      box-shadow: 0 0 10px rgba(26, 115, 232, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .process-step::before {
+        left: -25px;
+        width: 16px;
+        height: 16px;
+      }
+
+      .process-step::after {
+        left: -17px;
+      }
+    }
+
+    /* 加载动画 */
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #E8F0FE;
+      border-bottom-color: #1A73E8;
+      border-radius: 50%;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 脉冲动画 */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    /* 浮动动画 */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* 弹窗动画 */
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-content {
+      animation: modalFadeIn 0.3s ease-out;
+    }
+  </style>
+</head>
+
+<body class="font-sans text-dark bg-white">
+  <!-- 导航栏 -->
+      <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-500 bg-white shadow-md">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center">
+          <!-- 同时显示logo和公司名称 -->
+              <a href="#" class="flex items-center">
+                <img src="./Source/fj.jpeg" alt="丰疆智能logo" class="h-14 w-auto mr-3">
+                <span class="text-2xl font-display font-bold text-black">FJDynamics</span>
+              </a>
+            </div>
+
+            <!-- 桌面导航 -->
+            <nav class="hidden md:flex space-x-8">
+              <a href="#overview" class="text-primary hover:text-accent transition-colors nav-link">技术概述</a>
+              <a href="#process" class="text-primary hover:text-accent transition-colors nav-link">解决方案流程</a>
+              <a href="#advantages" class="text-primary hover:text-accent transition-colors nav-link">核心优势</a>
+              <a href="#applications" class="text-primary hover:text-accent transition-colors nav-link">应用场景</a>
+              <a href="#cases" class="text-primary hover:text-accent transition-colors nav-link">案例展示</a>
+              <a href="#contact" class="text-primary hover:text-accent transition-colors nav-link">联系咨询</a>
+            </nav>
+
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-primary focus:outline-none">
+              <i class="fa fa-bars text-2xl transition-transform duration-300"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 移动端菜单 (之前缺失的部分) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg absolute w-full transform -translate-y-2 opacity-0 transition-all duration-300">
+          <div class="container mx-auto px-4 py-3">
+            <nav class="flex flex-col space-y-3">
+              <a href="#overview" class="text-primary hover:text-accent py-2 transition-colors">技术概述</a>
+              <a href="#process" class="text-primary hover:text-accent py-2 transition-colors">解决方案流程</a>
+              <a href="#advantages" class="text-primary hover:text-accent py-2 transition-colors">核心优势</a>
+              <a href="#applications" class="text-primary hover:text-accent py-2 transition-colors">应用场景</a>
+              <a href="#cases" class="text-primary hover:text-accent py-2 transition-colors">案例展示</a>
+              <a href="#contact" class="text-primary hover:text-accent py-2 transition-colors">联系咨询</a>
+            </nav>
+          </div>
+        </div>
+    </header>
+
+  <!-- 英雄区域 -->
+  <section class="relative h-screen flex items-center justify-center hero-pattern bg-primary overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/70 z-10"></div>
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/id/1015/1920/1080" alt="城市三维扫描示意图" class="w-full h-full object-cover opacity-30 scale-105 animate-[zoom_20s_ease-in-out_infinite_alternate]">
+    </div>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center">
+      <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] font-display font-bold text-white leading-tight mb-6 text-shadow reveal">
+        三维激光扫描技术<br>
+        <span class="text-accent">智慧城市基础数据采集</span>解决方案
+      </h1>
+      <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-3xl mx-auto mb-10 reveal" style="transition-delay: 0.2s">
+        从点云到数字孪生，构建智慧城市的高精度三维数据底座，赋能城市规划、管理与服务创新
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4 reveal" style="transition-delay: 0.4s">
+        <a href="#process" class="px-8 py-3 bg-accent hover:bg-accent/90 text-white font-medium rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:hero-glow">
+          了解解决方案
+        </a>
+        <a href="#contact" class="px-8 py-3 bg-transparent border-2 border-white hover:border-accent text-white hover:text-accent font-medium rounded-lg transition-all">
+          咨询专家
+        </a>
+      </div>
+    </div>
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+      <a href="#overview" class="text-white/80 hover:text-white">
+        <i class="fa fa-chevron-down text-2xl"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- 技术概述 -->
+  <section id="overview" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">技术概述</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          三维激光扫描技术通过发射激光束对目标物体进行高密度采样，快速获取物体表面的三维坐标信息，
+          生成精确的点云数据模型，为智慧城市建设提供全方位的空间数据支持。
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div class="order-2 md:order-1">
+          <div class="space-y-6">
+            <div class="flex items-start reveal" style="transition-delay: 0.1s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-lightbulb-o text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">工作原理</h3>
+                <p class="text-gray-600">
+                  三维激光扫描仪通过发射激光脉冲，测量激光从发射到反射回来的时间差或相位差，计算出距离，
+                  结合扫描仪的方位角和俯仰角，确定被测点的三维坐标，形成点云数据。
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start reveal" style="transition-delay: 0.2s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-tachometer text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">核心特点</h3>
+                <p class="text-gray-600">
+                  具备高精度（毫米级）、高效率（每秒百万点级采样）、非接触测量、全天候工作等特点，
+                  可快速获取复杂场景的三维数据，为智慧城市构建精确的数字孪生体。
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start reveal" style="transition-delay: 0.3s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-cogs text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">系统组成</h3>
+                <p class="text-gray-600">
+                  主要由激光发射器、接收器、扫描控制系统、定位定姿系统（GNSS/IMU）、数据存储与处理单元组成，
+                  可搭载于地面、车载、机载等多种平台，适应不同场景的数据采集需求。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-1 md:order-2 relative reveal" style="transition-delay: 0.4s">
+          <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+            <video src="./Source/1.mp4" alt="三维扫描仪智慧城市构建方案" class="w-full h-auto" autoplay muted loop playsinline></video>
+        </div>
+          <div class="absolute -bottom-6 -left-6 bg-accent text-white p-4 rounded-lg shadow-lg hidden md:block float">
+            <p class="font-bold">精度可达</p>
+            <p class="text-2xl font-bold">±2cm</p>
+            <p class="text-sm">空间定位精度</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 解决方案流程 -->
+  <section id="process" class="py-20 bg-light">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">解决方案流程</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          从数据采集到应用落地，我们提供全流程的智慧城市基础数据解决方案，确保数据的高质量与高可用性
+        </p>
+      </div>
+
+      <div class="relative pl-12 md:pl-20 max-w-4xl mx-auto">
+        <!-- 步骤1 -->
+        <div class="process-step relative mb-16 pl-4 reveal">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">1</div>
+              <h3 class="text-xl font-bold text-primary ml-4">数据采集规划</h3>
+            </div>
+            <p class="text-gray-600">
+              根据城市区域特点和数据需求，制定详细的采集方案，包括设备选型、航线规划、控制点布设等，
+              确保数据采集的完整性和效率。
+            </p>
+          </div>
+        </div>
+
+        <!-- 步骤2 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.1s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">2</div>
+              <h3 class="text-xl font-bold text-primary ml-4">三维激光扫描</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              采用地面、车载或机载激光扫描系统，对城市建筑、道路、地下管网、绿地等要素进行全方位扫描，
+              快速获取高精度点云数据。
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/2.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步骤3 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.2s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">3</div>
+              <h3 class="text-xl font-bold text-primary ml-4">点云数据处理</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              对原始点云数据进行预处理，包括去噪、配准、拼接、坐标转换等，生成统一坐标系下的完整点云模型，
+              为后续处理奠定基础。
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/3.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步骤4 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.3s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">4</div>
+              <h3 class="text-xl font-bold text-primary ml-4">语义分割与特征提取</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              利用AI算法对点云数据进行语义分割，识别建筑、道路、植被、市政设施等要素，提取其几何参数和属性信息。
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/4.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步骤5 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.4s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">5</div>
+              <h3 class="text-xl font-bold text-primary ml-4">数据结构化与建模</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              将处理后的点云数据转化为结构化数据，构建三维模型、矢量地图、BIM模型等，满足智慧城市不同应用场景需求。
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/5.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步骤6 -->
+        <div class="process-step relative pl-4 reveal" style="transition-delay: 0.5s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">6</div>
+              <h3 class="text-xl font-bold text-primary ml-4">数据应用与服务</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              建立智慧城市基础数据库，提供数据查询、分析、可视化等服务，支撑城市规划、管理、应急等多领域应用。
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/6.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心优势 -->
+  <section id="advantages" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">核心优势</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          相比传统测量技术，三维激光扫描技术在智慧城市数据采集中具有显著优势，为城市数字化转型提供强大支撑
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- 优势1 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.1s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-bolt text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">高效率采集</h3>
+          <p class="text-gray-600">
+            单台设备每秒可采集百万级点云数据，大幅提高数据采集效率，缩短城市级数据采集周期，
+            满足智慧城市快速迭代需求。
+          </p>
+        </div>
+
+        <!-- 优势2 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.2s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-crosshairs text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">高精度建模</h3>
+          <p class="text-gray-600">
+            空间定位精度可达厘米级，能够精确捕捉建筑物细节和地形变化，为智慧城市构建高精度数字底座，
+            确保决策分析的准确性。
+          </p>
+        </div>
+
+        <!-- 优势3 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.3s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-eye text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">全方位感知</h3>
+          <p class="text-gray-600">
+            可获取城市地上、地下、室内、室外等全空间数据，弥补传统测量技术的盲区，实现城市空间的全方位数字化。
+          </p>
+        </div>
+
+        <!-- 优势4 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.4s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-shield text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">非接触测量</h3>
+          <p class="text-gray-600">
+            无需接触被测物体即可完成数据采集，特别适用于历史建筑、危险区域等场景，保障作业安全的同时保护被测对象。
+          </p>
+        </div>
+
+        <!-- 优势5 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.5s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-sitemap text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">多维度数据融合</h3>
+          <p class="text-gray-600">
+            可与影像、BIM、GIS等多源数据无缝融合，构建多维度、多层次的智慧城市数据体系，提升数据应用价值。
+          </p>
+        </div>
+
+        <!-- 优势6 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.6s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-refresh text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">动态更新能力</h3>
+          <p class="text-gray-600">
+            支持快速重扫和增量更新，可及时反映城市变化，保持智慧城市数据的现势性，为城市动态管理提供数据支持。
+          </p>
+        </div>
+      </div>
+
+      <!-- 数据对比图表 -->
+      <div class="mt-16 bg-white rounded-xl shadow-xl p-6 md:p-8 reveal">
+        <h3 class="text-xl font-bold text-primary mb-6 text-center">三维激光扫描与传统测量技术对比</h3>
+        <div class="h-80 flex items-center justify-center">
+          <div id="chartLoader" class="loader"></div>
+          <canvas id="comparisonChart" class="w-full h-full hidden"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 应用场景 -->
+  <section id="applications" class="py-20 bg-primary text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold mb-4">智慧城市应用场景</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-white/80 max-w-3xl mx-auto text-lg">
+          三维激光扫描技术采集的高精度数据可广泛应用于智慧城市建设的各个领域，推动城市治理能力现代化
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- 场景1 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.1s">
+          <img src="https://picsum.photos/id/1031/600/400" alt="城市规划与设计" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">城市规划与设计</h3>
+            <p class="text-white/90">
+              提供高精度三维基础数据，支持规划方案模拟、日照分析、容积率计算等，优化城市空间布局。
+            </p>
+          </div>
+        </div>
+
+        <!-- 场景2 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.2s">
+          <img src="https://picsum.photos/id/1048/600/400" alt="智慧交通" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">智慧交通</h3>
+            <p class="text-white/90">
+              构建精确的道路三维模型，支持车道级导航、交通流量分析、道路资产数字化管理。
+            </p>
+          </div>
+        </div>
+
+        <!-- 场景3 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.3s">
+          <img src="https://picsum.photos/id/1067/600/400" alt="市政设施管理" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">市政设施管理</h3>
+            <p class="text-white/90">
+              实现地下管网、路灯、井盖等市政设施的三维建模与数字化管理，提升运维效率。
+            </p>
+          </div>
+        </div>
+
+        <!-- 场景4 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.4s">
+          <img src="https://picsum.photos/id/1071/600/400" alt="城市应急管理" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">城市应急管理</h3>
+            <p class="text-white/90">
+              为地震、洪水等灾害模拟提供精确三维基础数据，优化应急救援方案，降低灾害损失。
+            </p>
+          </div>
+        </div>
+
+        <!-- 场景5 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.5s">
+          <img src="https://picsum.photos/id/1081/600/400" alt="历史建筑保护" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">历史建筑保护</h3>
+            <p class="text-white/90">
+              非接触式获取历史建筑精细三维数据，支持建筑修复、虚拟展示和数字化存档。
+            </p>
+          </div>
+        </div>
+
+        <!-- 场景6 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.6s">
+          <img src="./Source/city.png" alt="数字孪生城市" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">数字孪生城市</h3>
+            <p class="text-white/90">
+              构建与物理城市一致的数字孪生体，为城市运行监测、模拟分析和智慧决策提供支撑。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 案例展示 -->
+  <section id="cases" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">案例展示</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          我们已为多个城市提供三维激光扫描数据采集服务，助力智慧城市建设，以下是部分典型案例
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12">
+        <!-- 案例1 -->
+        <div class="bg-light rounded-xl overflow-hidden shadow-lg card-hover reveal" style="transition-delay: 0.1s">
+          <div class="h-64 overflow-hidden">
+            <img src="https://picsum.photos/id/1016/800/500" alt="城市新区三维建模项目" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+          </div>
+          <div class="p-6">
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              城市新区三维建模
+            </span>
+            <h3 class="text-xl font-bold text-primary mb-3">成都市智慧蓉城新区建设项目</h3>
+            <p class="text-gray-600 mb-4">
+              采用车载和机载激光扫描系统，完成200平方公里新区三维数据采集，构建高精度数字孪生底座，
+              为新区规划建设和智慧管理提供数据支撑，为政府单位和市场主体提供从"0到0.5"应用场景概念验证、从"0.5到1"应用场景供需落地、从"1到100"应用场景推广复用的全生命周期服务。
+            </p>
+            <div class="flex flex-wrap gap-3 mb-4">
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-map-marker text-secondary mr-1"></i> 200平方公里
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-calendar text-secondary mr-1"></i> 2023年
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-check-circle text-accent mr-1"></i> 已验收
+              </span>
+            </div>
+            <a href="#" class="text-secondary font-medium hover:text-primary transition-colors flex items-center group case-detail-link" data-case="case1">
+              查看详情 <i class="fa fa-arrow-right ml-1 transform transition-transform duration-300 group-hover:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- 案例2 -->
+        <div class="bg-light rounded-xl overflow-hidden shadow-lg card-hover reveal" style="transition-delay: 0.2s">
+          <div class="h-64 overflow-hidden">
+            <img src="./Source/park.png" alt="老城区市政设施数字化项目" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+          </div>
+          <div class="p-6">
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              市政设施数字化
+            </span>
+            <h3 class="text-xl font-bold text-primary mb-3">智慧城市工业园区数字化建设项目</h3>
+            <p class="text-gray-600 mb-4">
+              对于工业园区现场情况比较复杂，厂区内部空间较为狭小的场景，若使用架站式激光扫描设备会大大降低采集效率，增加人工和时间成本。本项目采用高效便携的手持激光扫描仪对工业园区进行点云数据采集，在短时间内获取和处理完成点云数据，助力工业园区数字化建设。
+            </p>
+            <div class="flex flex-wrap gap-3 mb-4">
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-map-marker text-secondary mr-1"></i> 30平方公里
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-calendar text-secondary mr-1"></i> 2025年
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-check-circle text-accent mr-1"></i> 已验收
+              </span>
+            </div>
+            <a href="#" class="text-secondary font-medium hover:text-primary transition-colors flex items-center group case-detail-link" data-case="case2">
+              查看详情 <i class="fa fa-arrow-right ml-1 transform transition-transform duration-300 group-hover:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-12 reveal">
+        <a href="#" class="inline-flex items-center px-6 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+          查看更多案例 <i class="fa fa-long-arrow-right ml-2 transform transition-transform duration-300 hover:translate-x-1"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技术参数 -->
+  <section class="py-20 bg-light">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">核心设备参数</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          我们采用业界领先的三维激光扫描设备，确保数据采集的高精度和高效率
+        </p>
+      </div>
+
+      <div class="overflow-x-auto reveal">
+        <table class="w-full bg-white rounded-xl shadow-lg">
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">设备类型</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">扫描速率</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">测距精度</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">扫描范围</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">重量</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">应用场景</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">地面三维激光扫描仪</td>
+              <td class="py-4 px-6">100万点/秒</td>
+              <td class="py-4 px-6">±2mm</td>
+              <td class="py-4 px-6">0.6-350m</td>
+              <td class="py-4 px-6">8kg</td>
+              <td class="py-4 px-6">建筑、古迹、室内</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">车载移动测量系统</td>
+              <td class="py-4 px-6">200万点/秒</td>
+              <td class="py-4 px-6">±5mm</td>
+              <td class="py-4 px-6">0.5-150m</td>
+              <td class="py-4 px-6">50kg</td>
+              <td class="py-4 px-6">道路、街景、城市部件</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">机载激光雷达系统</td>
+              <td class="py-4 px-6">2000万点/秒</td>
+              <td class="py-4 px-6">±10cm</td>
+              <td class="py-4 px-6">50-2000m</td>
+              <td class="py-4 px-6">35kg</td>
+              <td class="py-4 px-6">城市大范围、地形测绘</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">手持三维激光扫描仪</td>
+              <td class="py-4 px-6">30万点/秒</td>
+              <td class="py-4 px-6">±0.5mm</td>
+              <td class="py-4 px-6">0.1-10m</td>
+              <td class="py-4 px-6">0.8kg</td>
+              <td class="py-4 px-6">小物体、精细部件</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系咨询 -->
+  <section id="contact" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12">
+          <div>
+            <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4 reveal">联系咨询</h2>
+            <div class="w-20 h-1 bg-accent mb-6 transform transition-transform duration-500 hover:scale-125 reveal"></div>
+            <p class="text-gray-600 mb-8 text-lg reveal">
+              无论您是想了解更多关于三维激光扫描技术的信息，还是需要为您的城市项目定制解决方案，
+              我们的专家团队都将为您提供专业的咨询服务。
+            </p>
+
+            <div class="space-y-6 mb-8">
+              <div class="flex items-start reveal" style="transition-delay: 0.1s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-map-marker"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">公司地址</h3>
+                  <p class="text-gray-600">北京市海淀区中关村南大街5号</p>
+                </div>
+              </div>
+
+              <div class="flex items-start reveal" style="transition-delay: 0.2s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-phone"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">联系电话</h3>
+                  <p class="text-gray-600">400-123-4567</p>
+                </div>
+              </div>
+
+              <div class="flex items-start reveal" style="transition-delay: 0.3s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-envelope"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">电子邮箱</h3>
+                  <p class="text-gray-600">contact@smartscan3d.com</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex space-x-4 reveal" style="transition-delay: 0.4s">
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-weixin"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-weibo"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-linkedin"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-youtube-play"></i>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="bg-light rounded-xl p-8 shadow-lg reveal" style="transition-delay: 0.5s">
+              <h3 class="text-2xl font-bold text-primary mb-6">发送咨询</h3>
+              <form>
+                <div class="mb-4">
+                  <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                  <input type="text" id="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-4">
+                  <label for="company" class="block text-gray-700 font-medium mb-2">单位</label>
+                  <input type="text" id="company" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-4">
+                  <label for="phone" class="block text-gray-700 font-medium mb-2">电话</label>
+                  <input type="tel" id="phone" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-6">
+                  <label for="message" class="block text-gray-700 font-medium mb-2">咨询内容</label>
+                  <textarea id="message" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-accent hover:bg-accent/90 text-white font-medium py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:hero-glow">
+                  提交咨询
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="bg-primary text-white py-12">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="text-2xl font-display font-bold flex items-center mb-4 group">
+
+            <span>FJDynamics</span>
+          </div>
+          <p class="text-white/70 mb-4">
+            专注于三维激光扫描技术在智慧城市领域的应用，为城市数字化转型提供全方位数据解决方案。
+          </p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-weixin text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-weibo text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-linkedin text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-youtube-play text-xl"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">快速链接</h3>
+          <ul class="space-y-2">
+            <li><a href="#overview" class="text-white/70 hover:text-accent transition-colors">技术概述</a></li>
+            <li><a href="#process" class="text-white/70 hover:text-accent transition-colors">解决方案流程</a></li>
+            <li><a href="#advantages" class="text-white/70 hover:text-accent transition-colors">核心优势</a></li>
+            <li><a href="#applications" class="text-white/70 hover:text-accent transition-colors">应用场景</a></li>
+            <li><a href="#cases" class="text-white/70 hover:text-accent transition-colors">案例展示</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">解决方案</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">城市三维建模</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">市政设施数字化</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">数字孪生城市</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">智慧交通解决方案</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">历史建筑保护</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">联系我们</h3>
+          <ul class="space-y-2">
+            <li class="flex items-start">
+              <i class="fa fa-map-marker text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">北京市海淀区中关村南大街5号</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-phone text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">400-123-4567</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-envelope text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">contact@smartscan3d.com</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-8 text-center text-white/50 text-sm">
+        <p>© 2025 FJDynamics. 保留所有权利。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 返回顶部按钮 -->
+  <button id="back-to-top" class="fixed bottom-8 right-8 bg-accent hover:bg-accent/90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all transform hover:-translate-y-1 opacity-0 invisible">
+    <i class="fa fa-chevron-up"></i>
+  </button>
+
+  <!-- 案例详情弹窗 -->
+  <div id="case-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-black/70 modal-backdrop" id="modal-backdrop"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto modal-content">
+      <button id="close-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center z-10 transition-colors">
+        <i class="fa fa-times"></i>
+      </button>
+      <div id="modal-content" class="p-6 md:p-8">
+        <!-- 弹窗内容将通过JavaScript动态填充 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 导航栏滚动效果
+    const navbar = document.getElementById('navbar');
+    const backToTop = document.getElementById('back-to-top');
+
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 100) {
+        navbar.classList.add('bg-primary', 'shadow-lg');
+        navbar.classList.remove('bg-transparent');
+
+        backToTop.classList.remove('opacity-0', 'invisible');
+        backToTop.classList.add('opacity-100', 'visible');
+      } else {
+        navbar.classList.remove('bg-primary', 'shadow-lg');
+        navbar.classList.add('bg-transparent');
+
+        backToTop.classList.add('opacity-0', 'invisible');
+        backToTop.classList.remove('opacity-100', 'visible');
+      }
+
+      // 元素进入视口时的动画
+      revealElements();
+    });
+
+    // 移动端菜单切换
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = menuToggle.querySelector('i');
+
+    menuToggle.addEventListener('click', function() {
+      mobileMenu.classList.toggle('hidden');
+
+      if (!mobileMenu.classList.contains('hidden')) {
+        setTimeout(() => {
+          mobileMenu.classList.remove('-translate-y-2', 'opacity-0');
+          mobileMenu.classList.add('translate-y-0', 'opacity-100');
+        }, 10);
+        menuIcon.classList.remove('fa-bars');
+        menuIcon.classList.add('fa-times', 'rotate-90');
+      } else {
+        mobileMenu.classList.add('-translate-y-2', 'opacity-0');
+        mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+        menuIcon.classList.remove('fa-times', 'rotate-90');
+        menuIcon.classList.add('fa-bars');
+      }
+    });
+
+    // 关闭移动菜单（点击导航链接后）
+    const mobileLinks = mobileMenu.querySelectorAll('a');
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', function() {
+        mobileMenu.classList.add('hidden', '-translate-y-2', 'opacity-0');
+        mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+        menuIcon.classList.remove('fa-times', 'rotate-90');
+        menuIcon.classList.add('fa-bars');
+      });
+    });
+
+    // 返回顶部功能
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // 元素进入视口时的显示动画
+    function revealElements() {
+      const reveals = document.querySelectorAll('.reveal');
+
+      for (let i = 0; i < reveals.length; i++) {
+        const windowHeight = window.innerHeight;
+        const elementTop = reveals[i].getBoundingClientRect().top;
+        const elementVisible = 150;
+
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add('active');
+        }
+      }
+    }
+
+    // 案例详情数据 - 更新了第一个项目的内容
+    const caseDetails = {
+      case1: {
+        title: "成都市智慧蓉城新区建设项目",
+        category: "城市新区三维建模",
+        coverImage: "https://picsum.photos/id/1016/1200/600",
+        content: `
+          <p class="mb-4">本项目是成都市智慧蓉城建设的重要组成部分，旨在为200平方公里的城市新区构建高精度数字孪生底座，支持新区的智慧规划、建设和管理。</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">项目背景</h4>
+          <p class="mb-4">成都作为国家中心城市，正在加速推进智慧城市建设。为满足新区快速发展的需求，需要建立一套高精度、全要素、可更新的三维空间信息系统，为城市规划、建设管理、公共服务等提供数据支撑。</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">核心服务内容</h4>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">（一）打造从"0到0.5"场景概念验证</h5>
+          <p class="mb-4">搭建以数据为核心的概念验证中心，对接政府侧场景建设需求与社会侧技术供给能力，依托智慧蓉城现有数字底座资源，提供场景验证、模型测试所需数据、算力与网络环境，健全"供需对接—企业路演—揭榜挂帅—概念验证—场景孵化"的全链条应用场景建设机制。</p>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">（二）围绕从"0.5到1"场景供需落地</h5>
+          <p class="mb-4">打造线上供需对接平台，吸引全国优秀企业入驻，动态遴选发布应用场景建设需求清单。依托应用场景实验室线下空间，举办线下供需对接活动。完善"需求征集—清单发布—企业响应—供需匹配"应用场景建设供需对接工作机制，助力应用场景建设供需高效对接。</p>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">（三）围绕从"1到100"场景推广复用</h5>
+          <p class="mb-4">建设线上上架推广平台，打造线下优秀应用场景展示厅，参与制定具有成都特色的应用场景评价指标，构建"场景征集—质效评估—上架推广—解耦复用"的场景推广复用新机制，助力政府单位集约建设应用场景、企业推广优秀产品。</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">技术方案</h4>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>采用机载激光雷达系统完成大范围地形和建筑轮廓数据采集</li>
+            <li>使用车载移动测量系统采集道路及沿街建筑立面数据</li>
+            <li>通过地面三维激光扫描仪获取重点区域和建筑的精细模型</li>
+            <li>结合高清影像数据进行纹理映射和语义标注</li>
+            <li>构建统一的坐标参考系统，实现多源数据融合</li>
+          </ul>
+
+          <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <img src="https://picsum.photos/id/1019/600/400" alt="项目现场图片1" class="rounded-lg shadow-md w-full h-auto">
+            <img src="https://picsum.photos/id/1031/600/400" alt="项目现场图片2" class="rounded-lg shadow-md w-full h-auto">
+          </div>
+
+          <div class="mt-6 p-4 bg-light rounded-lg">
+            <h4 class="text-lg font-bold text-primary mb-2">项目亮点</h4>
+            <p>首次在国内实现200平方公里级城市区域的厘米级精度三维建模，创新采用"空天地"一体化数据采集方案，数据生产效率较传统方法提升6倍以上，为超大规模城市三维建模提供了可复制的技术方案。</p>
+          </div>
+        `
+      },
+      case2: {
+        title: "智慧城市工业园区数字化建设项目",
+        category: "市政设施数字化",
+        coverImage: "./Source/park.png",
+        content: `
+          <p class="mb-4">本项目针对工业园区空间狭小、设施密集、现场复杂的特点，采用手持激光扫描技术，快速完成了30平方公里园区的三维数据采集与建模，为园区数字化转型提供了数据支撑。</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">项目背景</h4>
+          <p class="mb-4">该工业园区是国家级经济技术开发区，聚集了大量制造企业。随着智能制造和工业互联网的发展，园区管理方急需建立一套高精度的三维数字模型，以支持园区规划优化、设施管理、安全监控和应急响应。</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">技术挑战</h4>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>园区内部道路狭窄，大型设备通行困难</li>
+            <li>厂房密集，遮挡严重，传统测量方法效率低</li>
+            <li>工业设施复杂，需要精细建模</li>
+            <li>生产区域不能长时间中断，需快速完成数据采集</li>
+            <li>需同时采集地上建筑和地下管网数据</li>
+          </ul>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">解决方案</h4>
+          <p class="mb-4">针对园区特点，项目创新采用手持激光扫描为主、地面站扫描为辅的技术方案：</p>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>使用轻量化手持激光扫描仪，灵活穿梭于厂房之间，日均采集面积达2-3平方公里</li>
+            <li>采用SLAM技术，无需布设控制点，实现无标记点快速扫描</li>
+            <li>对关键设备和复杂区域采用高精度扫描模式，获取细节数据</li>
+            <li>结合地下管线探测数据，构建地上地下一体化模型</li>
+            <li>开发自动化数据处理流水线，实现点云自动去噪、拼接和建模</li>
+          </ul>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">项目成果</h4>
+          <p class="mb-4">项目仅用45天即完成全部30平方公里园区的扫描和建模工作，主要成果包括：</p>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>园区全域1:500精度三维模型</li>
+            <li>200+栋厂房的精细三维模型</li>
+            <li>100+公里地下管线三维模型</li>
+            <li>园区设施管理数据库及查询系统</li>
+            <li>基于三维模型的园区安全监控平台</li>
+          </ul>
+
+          <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <img src="https://picsum.photos/id/1048/600/400" alt="项目现场图片1" class="rounded-lg shadow-md w-full h-auto">
+            <img src="https://picsum.photos/id/1059/600/400" alt="项目现场图片2" class="rounded-lg shadow-md w-full h-auto">
+          </div>
+
+          <div class="mt-6 p-4 bg-light rounded-lg">
+            <h4 class="text-lg font-bold text-primary mb-2">应用效益</h4>
+            <p>项目实施后，园区管理效率提升40%，设施维护成本降低30%，应急响应时间缩短50%。基于三维模型的园区规划优化方案为企业节省用地成本超2000万元，得到了园区管理方和企业的高度评价。</p>
+          </div>
+        `
+      }
+    };
+
+    // 案例详情弹窗功能
+    const caseModal = document.getElementById('case-modal');
+    const modalContent = document.getElementById('modal-content');
+    const closeModal = document.getElementById('close-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const caseLinks = document.querySelectorAll('.case-detail-link');
+
+    // 打开弹窗
+    caseLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault(); // 阻止默认跳转行为
+        const caseId = this.getAttribute('data-case');
+        const caseData = caseDetails[caseId];
+
+        if (caseData) {
+          // 填充弹窗内容
+          modalContent.innerHTML = `
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              ${caseData.category}
+            </span>
+            <h2 class="text-2xl font-bold text-primary mb-6">${caseData.title}</h2>
+            <div class="rounded-xl overflow-hidden shadow-lg mb-6">
+              <img src="${caseData.coverImage}" alt="${caseData.title}" class="w-full h-auto">
+            </div>
+            <div class="prose max-w-none">
+              ${caseData.content}
+            </div>
+          `;
+
+          // 显示弹窗
+          caseModal.classList.remove('hidden');
+          // 阻止页面滚动
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    // 关闭弹窗
+    function hideModal() {
+      caseModal.classList.add('hidden');
+      // 恢复页面滚动
+      document.body.style.overflow = '';
+    }
+
+    closeModal.addEventListener('click', hideModal);
+    modalBackdrop.addEventListener('click', hideModal);
+
+    // 按ESC键关闭弹窗
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !caseModal.classList.contains('hidden')) {
+        hideModal();
+      }
+    });
+
+    // 初始加载时显示可见元素
+    window.addEventListener('load', function() {
+      // 延迟显示以确保动画效果可见
+      setTimeout(() => {
+        revealElements();
+
+        // 初始化图表并添加加载动画
+        setTimeout(() => {
+          initChart();
+        }, 1000);
+      }, 300);
+    });
+
+    // 技术对比图表
+    function initChart() {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const chartLoader = document.getElementById('chartLoader');
+
+      // 隐藏加载动画，显示图表
+      chartLoader.classList.add('hidden');
+      document.getElementById('comparisonChart').classList.remove('hidden');
+
+      const comparisonChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['数据精度', '采集效率', '覆盖范围', '细节表现', '成本效益', '更新速度'],
+          datasets: [
+            {
+              label: '三维激光扫描',
+              data: [95, 90, 85, 95, 75, 85],
+              backgroundColor: 'rgba(26, 115, 232, 0.2)',
+              borderColor: 'rgba(26, 115, 232, 1)',
+              pointBackgroundColor: 'rgba(26, 115, 232, 1)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgba(26, 115, 232, 1)'
+            },
+            {
+              label: '传统测量技术',
+              data: [65, 40, 60, 50, 70, 30],
+              backgroundColor: 'rgba(158, 158, 158, 0.2)',
+              borderColor: 'rgba(158, 158, 158, 1)',
+              pointBackgroundColor: 'rgba(158, 158, 158, 1)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgba(158, 158, 158, 1)'
+            }
+          ]
+        },
+        options: {
+          animation: {
+            duration: 2000,
+            easing: 'easeOutQuart'
+          },
+          scales: {
+            r: {
+              angleLines: {
+                display: true
+              },
+              suggestedMin: 0,
+              suggestedMax: 100
+            }
+          },
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    // 添加全局动画样式
+    document.head.insertAdjacentHTML('beforeend', `
+      <style>
+        @keyframes zoom {
+          from { transform: scale(1); }
+          to { transform: scale(1.05); }
+        }
+      </style>
+    `);
+  </script>
+
+
+</body></html>
