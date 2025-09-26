@@ -1,0 +1,1619 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Laser Scanning Technology | Smart City Basic Data Collection Solutions</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link id="font-awesome-main" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+
+  <!-- Backup CDN (optimized loading logic) -->
+  <script>
+    // Check if Font Awesome loaded successfully
+    function checkFontAwesome() {
+      // Create a test element
+      const testElement = document.createElement('i');
+      testElement.className = 'fa fa-check';
+      testElement.style.position = 'absolute';
+      testElement.style.visibility = 'hidden';
+      document.body.appendChild(testElement);
+
+      // Check if element has Font Awesome characteristic styles
+      const computedStyle = window.getComputedStyle(testElement);
+      const isLoaded = computedStyle.getPropertyValue('font-family').includes('FontAwesome');
+
+      document.body.removeChild(testElement);
+      return isLoaded;
+    }
+
+    // Try loading backup CDN
+    setTimeout(() => {
+      if (!checkFontAwesome()) {
+        console.log('Main CDN failed to load, trying backup CDN');
+        const backupLink = document.createElement('link');
+        backupLink.rel = 'stylesheet';
+        backupLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css';
+        backupLink.onload = () => console.log('Backup CDN loaded successfully');
+        document.head.appendChild(backupLink);
+      }
+    }, 3000); // 3-second timeout check
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+  <!-- Configure Tailwind custom colors and fonts -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0F3460', // Dark blue primary color
+            secondary: '#1A73E8', // Medium blue secondary color
+            accent: '#34A853', // Green accent color
+            light: '#E8F0FE', // Light blue background
+            dark: '#17202A', // Dark text
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+
+  <!-- Custom utilities -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+      .gradient-overlay {
+        background: linear-gradient(180deg, rgba(15,52,96,0) 0%, rgba(15,52,96,0.8) 100%);
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease;
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .hero-glow {
+        box-shadow: 0 0 50px rgba(26, 115, 232, 0.5);
+      }
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -2px;
+        left: 0;
+        background-color: #34A853;
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+      .modal-backdrop {
+        backdrop-filter: blur(5px);
+      }
+    }
+  </style>
+
+  <!-- Additional styles -->
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .hero-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231A73E8' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
+    .process-step::before {
+      content: '';
+      position: absolute;
+      left: -30px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #1A73E8;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+
+    .process-step::after {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #E8F0FE;
+      transition: all 0.5s ease;
+    }
+
+    .process-step:last-child::after {
+      display: none;
+    }
+
+    .process-step:hover::before {
+      transform: translateY(-50%) scale(1.3);
+      box-shadow: 0 0 10px rgba(26, 115, 232, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .process-step::before {
+        left: -25px;
+        width: 16px;
+        height: 16px;
+      }
+
+      .process-step::after {
+        left: -17px;
+      }
+    }
+
+    /* Loading animation */
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #E8F0FE;
+      border-bottom-color: #1A73E8;
+      border-radius: 50%;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Pulse animation */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    /* Float animation */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* Modal animation */
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-content {
+      animation: modalFadeIn 0.3s ease-out;
+    }
+  </style>
+</head>
+
+<body class="font-sans text-dark bg-white">
+  <!-- Navigation -->
+      <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-500 bg-white shadow-md">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center">
+          <!-- Show both logo and company name -->
+              <a href="#" class="flex items-center">
+                <img src="./Source/fj.jpeg" alt="FJDynamics logo" class="h-14 w-auto mr-3">
+                <span class="text-2xl font-display font-bold text-black">FJDynamics</span>
+              </a>
+            </div>
+
+            <!-- Desktop navigation -->
+            <nav class="hidden md:flex space-x-8">
+              <a href="#overview" class="text-primary hover:text-accent transition-colors nav-link">Technology Overview</a>
+              <a href="#process" class="text-primary hover:text-accent transition-colors nav-link">Solution Process</a>
+              <a href="#advantages" class="text-primary hover:text-accent transition-colors nav-link">Core Advantages</a>
+              <a href="#applications" class="text-primary hover:text-accent transition-colors nav-link">Application Scenarios</a>
+              <a href="#cases" class="text-primary hover:text-accent transition-colors nav-link">Case Studies</a>
+              <a href="#contact" class="text-primary hover:text-accent transition-colors nav-link">Contact & Consultation</a>
+            </nav>
+
+            <!-- Mobile menu button -->
+            <button id="menu-toggle" class="md:hidden text-primary focus:outline-none">
+              <i class="fa fa-bars text-2xl transition-transform duration-300"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg absolute w-full transform -translate-y-2 opacity-0 transition-all duration-300">
+          <div class="container mx-auto px-4 py-3">
+            <nav class="flex flex-col space-y-3">
+              <a href="#overview" class="text-primary hover:text-accent py-2 transition-colors">Technology Overview</a>
+              <a href="#process" class="text-primary hover:text-accent py-2 transition-colors">Solution Process</a>
+              <a href="#advantages" class="text-primary hover:text-accent py-2 transition-colors">Core Advantages</a>
+              <a href="#applications" class="text-primary hover:text-accent py-2 transition-colors">Application Scenarios</a>
+              <a href="#cases" class="text-primary hover:text-accent py-2 transition-colors">Case Studies</a>
+              <a href="#contact" class="text-primary hover:text-accent py-2 transition-colors">Contact & Consultation</a>
+            </nav>
+          </div>
+        </div>
+    </header>
+
+  <!-- Hero section -->
+  <section class="relative h-screen flex items-center justify-center hero-pattern bg-primary overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/70 z-10"></div>
+    <div class="absolute inset-0">
+  <!-- Local video background -->
+      <video src="./Source/background.mp4" alt="3D laser scanner smart city construction solution" class="w-full h-auto" autoplay muted loop playsinline id="backgroundVideo"></video>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var video = document.getElementById('backgroundVideo');
+        if (video) {
+          video.playbackRate = 3.0;
+        }
+      });
+    </script>
+    </div>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center">
+      <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] font-display font-bold text-white leading-tight mb-6 text-shadow reveal">
+        3D Laser Scanning Technology<br>
+        <span class="text-accent">Smart City Basic Data Collection</span> Solutions
+      </h1>
+      <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 max-w-3xl mx-auto mb-10 reveal" style="transition-delay: 0.2s">
+        From point clouds to digital twins, building a high-precision 3D data foundation for smart cities, enabling innovation in urban planning, management, and services
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4 reveal" style="transition-delay: 0.4s">
+        <a href="#process" class="px-8 py-3 bg-accent hover:bg-accent/90 text-white font-medium rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:hero-glow">
+          Learn About Solutions
+        </a>
+        <a href="#contact" class="px-8 py-3 bg-transparent border-2 border-white hover:border-accent text-white hover:text-accent font-medium rounded-lg transition-all">
+          Consult Experts
+        </a>
+      </div>
+    </div>
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+      <a href="#overview" class="text-white/80 hover:text-white">
+        <i class="fa fa-chevron-down text-2xl"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- Technology Overview -->
+  <section id="overview" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">Technology Overview</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          3D laser scanning technology acquires high-density samples of target objects by emitting laser beams, quickly obtaining 3D coordinate information of object surfaces,
+          generating precise point cloud data models, and providing comprehensive spatial data support for smart city construction.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div class="order-2 md:order-1">
+          <div class="space-y-6">
+            <div class="flex items-start reveal" style="transition-delay: 0.1s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-lightbulb-o text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">Working Principle</h3>
+                <p class="text-gray-600">
+                  3D laser scanners measure the time difference or phase difference between laser emission and reflection to calculate distance.
+                  Combined with the scanner's azimuth and elevation angles, they determine the 3D coordinates of measured points, forming point cloud data.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start reveal" style="transition-delay: 0.2s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-tachometer text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">Core Features</h3>
+                <p class="text-gray-600">
+                  Featuring high precision (millimeter level), high efficiency (million points per second sampling), non-contact measurement, and all-weather operation,
+                  it can quickly obtain 3D data of complex scenes, building accurate digital twins for smart cities.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start reveal" style="transition-delay: 0.3s">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                <i class="fa fa-cogs text-xl"></i>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-primary mb-2">System Composition</h3>
+                <p class="text-gray-600">
+                  Mainly composed of laser transmitter, receiver, scanning control system, positioning and orientation system (GNSS/IMU), and data storage and processing unit,
+                  it can be mounted on various platforms such as ground, vehicle, and airborne to meet data collection needs of different scenarios.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-1 md:order-2 relative reveal" style="transition-delay: 0.4s">
+          <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+            <video src="./Source/1.mp4" alt="3D scanner smart city construction solution" class="w-full h-auto" autoplay muted loop playsinline></video>
+        </div>
+          <div class="absolute -bottom-6 -left-6 bg-accent text-white p-4 rounded-lg shadow-lg hidden md:block float">
+            <p class="font-bold">Accuracy up to</p>
+            <p class="text-2xl font-bold">±2cm</p>
+            <p class="text-sm">Spatial positioning</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution Process -->
+  <section id="process" class="py-20 bg-light">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">Solution Process</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          From data collection to application implementation, we provide full-process smart city basic data solutions, ensuring high quality and availability of data
+        </p>
+      </div>
+<!-- New video section -->
+     <div class="max-w-4xl mx-auto mb-16 reveal">
+          <div class="relative video-container">
+            <!-- Tech border effect -->
+
+
+            <!-- Video element - added autoplay attribute -->
+            <video
+              src="./Source/all.mp4"
+              class="w-full h-auto rounded-xl relative z-10"
+              controls
+              poster="video-thumbnail.jpg"
+              preload="metadata"
+              autoplay
+              muted
+              loop
+            >
+              Your browser does not support video playback
+            </video>
+
+
+          </div>
+        </div>
+
+      <div class="relative pl-12 md:pl-20 max-w-4xl mx-auto">
+        <!-- Step 1 -->
+        <div class="process-step relative mb-16 pl-4 reveal">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">1</div>
+              <h3 class="text-xl font-bold text-primary ml-4">Data Collection Planning</h3>
+            </div>
+            <p class="text-gray-600">
+              Based on urban area characteristics and data requirements, formulate detailed collection plans, including equipment selection, route planning, control point layout, etc.,
+              ensuring completeness and efficiency of data collection.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.1s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">2</div>
+              <h3 class="text-xl font-bold text-primary ml-4">3D Laser Scanning</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              Using ground, vehicle-mounted or airborne laser scanning systems to conduct comprehensive scanning of urban buildings, roads, underground pipelines, green spaces and other elements,
+              quickly obtaining high-precision point cloud data.
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/scan.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.2s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">3</div>
+              <h3 class="text-xl font-bold text-primary ml-4">Point Cloud Data Processing</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              Preprocess raw point cloud data, including denoising, registration, stitching, coordinate transformation, etc., to generate complete point cloud models under a unified coordinate system,
+              laying the foundation for subsequent processing.
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/31.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.3s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">4</div>
+              <h3 class="text-xl font-bold text-primary ml-4">Semantic Segmentation & Feature Extraction</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              Using AI algorithms to perform semantic segmentation on point cloud data, identify buildings, roads, vegetation, municipal facilities and other elements, and extract their geometric parameters and attribute information.
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <img src="./Source/4.gif" class="w-full h-auto" alt="Dynamic demonstration">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="process-step relative mb-16 pl-4 reveal" style="transition-delay: 0.4s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">5</div>
+              <h3 class="text-xl font-bold text-primary ml-4">Data Structuring & Modeling</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              Convert processed point cloud data into structured data, build 3D models, vector maps, BIM models, etc., to meet the needs of different application scenarios in smart cities.
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/5.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="process-step relative pl-4 reveal" style="transition-delay: 0.5s">
+          <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-full bg-secondary text-white flex items-center justify-center font-bold transform transition-transform duration-300 hover:scale-125">6</div>
+              <h3 class="text-xl font-bold text-primary ml-4">Data Application & Services</h3>
+            </div>
+            <p class="text-gray-600 mb-4">
+              Establish a smart city basic database, provide data query, analysis, visualization and other services, supporting urban planning, management, emergency response and other fields of application.
+            </p>
+            <div class="rounded-xl overflow-hidden shadow-2xl transform transition-transform duration-700 hover:rotate-1 hover:scale-105">
+              <video src="./Source/6.mp4" class="w-full h-auto" controls></video>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Image comparison slider section -->
+<section class="py-16 bg-white">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 reveal">
+      <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-display font-bold text-primary mb-4">Precise Point Cloud Scanning, Building Smart New Cities</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        Drag the slider to visually compare the effects of 3D laser scanning technology in smart city modeling
+      </p>
+    </div>
+
+    <div class="max-w-4xl mx-auto reveal">
+      <!-- Image comparison container -->
+      <div class="relative h-[500px] md:h-[600px] rounded-xl overflow-hidden shadow-2xl" id="comparison-container">
+        <!-- Left image - traditional measurement results -->
+        <div class="absolute inset-0">
+          <img src="./Source/compare1.png" class="w-full h-full object-cover">
+          <div class="absolute bottom-4 left-4 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm">
+
+          </div>
+        </div>
+
+        <!-- Right image - 3D laser scanning results -->
+        <div class="absolute inset-0 w-1/2 overflow-hidden" id="comparison-overlay">
+          <img src="./Source/compare2.png"  class="w-[200%] h-full object-cover">
+          <div class="absolute bottom-4 right-4 bg-primary/90 text-white px-4 py-2 rounded-lg backdrop-blur-sm">
+
+          </div>
+        </div>
+
+        <!-- Slider -->
+        <div class="absolute top-0 bottom-0 left-1/2 w-1 bg-white cursor-ew-resize" id="comparison-slider">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center">
+            <i class="fa fa-arrows-h text-primary text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison explanation -->
+      <div class="mt-8 grid md:grid-cols-2 gap-6 text-center">
+        <div class="bg-light p-6 rounded-lg">
+          <h3 class="text-lg font-bold text-primary mb-3">High-Precision Point Cloud Data</h3>
+          <p class="text-gray-600">
+            Using FJD scanners, collection efficiency is high with excellent detail representation, facilitating the construction of complete 3D models suitable for high-precision measurement in various smart city scenarios.
+          </p>
+        </div>
+        <div class="bg-light p-6 rounded-lg">
+          <h3 class="text-lg font-bold text-primary mb-3">High-Precision Modeling Results</h3>
+          <p class="text-gray-600">
+            Centimeter-level precision, high-efficiency collection, complete retention of detailed features, enabling the construction of accurate 3D models to meet the needs of smart city refined management.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JavaScript for comparison slider component -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Get elements
+  const container = document.getElementById('comparison-container');
+  const overlay = document.getElementById('comparison-overlay');
+  const slider = document.getElementById('comparison-slider');
+
+  // Initial state
+  let isDragging = false;
+
+  // Function to calculate position
+  function updateSliderPosition(clientX) {
+    // Get container position and width
+    const rect = container.getBoundingClientRect();
+    const containerWidth = rect.width;
+    const containerLeft = rect.left;
+
+    // Calculate slider position (relative to container)
+    let position = (clientX - containerLeft) / containerWidth;
+
+    // Restrict position between 0 and 1
+    position = Math.max(0, Math.min(position, 1));
+
+    // Update slider and overlay position
+    const percentage = position * 100;
+    slider.style.left = `${percentage}%`;
+    overlay.style.width = `${percentage}%`;
+  }
+
+  // Mouse/touch events
+  function startDrag(e) {
+    isDragging = true;
+    container.classList.add('cursor-grabbing');
+
+    // Handle initial position
+    if (e.type === 'mousedown') {
+      updateSliderPosition(e.clientX);
+    } else if (e.type === 'touchstart') {
+      updateSliderPosition(e.touches[0].clientX);
+    }
+
+    // Add animation classes
+    slider.querySelector('div').classList.add('scale-110');
+    slider.querySelector('div').classList.add('bg-accent');
+    slider.querySelector('i').classList.add('text-white');
+  }
+
+  function drag(e) {
+    if (!isDragging) return;
+
+    // Prevent default behavior (e.g., page scrolling)
+    e.preventDefault();
+
+    // Update position
+    if (e.type === 'mousemove') {
+      updateSliderPosition(e.clientX);
+    } else if (e.type === 'touchmove') {
+      updateSliderPosition(e.touches[0].clientX);
+    }
+  }
+
+  function endDrag() {
+    isDragging = false;
+    container.classList.remove('cursor-grabbing');
+
+    // Remove animation classes
+    slider.querySelector('div').classList.remove('scale-110');
+    slider.querySelector('div').classList.remove('bg-accent');
+    slider.querySelector('i').classList.remove('text-white');
+  }
+
+  // Add event listeners
+  slider.addEventListener('mousedown', startDrag);
+  slider.addEventListener('touchstart', startDrag);
+
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('touchmove', drag);
+
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchend', endDrag);
+
+  // Allow clicking anywhere on container to move slider
+  container.addEventListener('click', function(e) {
+    if (!isDragging) {
+      if (e.type === 'click') {
+        updateSliderPosition(e.clientX);
+      }
+    }
+  });
+
+  // Recalculate on window resize
+  window.addEventListener('resize', function() {
+    // Maintain current proportion
+    const currentPercentage = parseFloat(slider.style.left) || 50;
+    slider.style.left = `${currentPercentage}%`;
+    overlay.style.width = `${currentPercentage}%`;
+  });
+});
+</script>
+
+<!-- Integrate content from splat folder's index.html -->
+  <section id="splat" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">3D Point Cloud Visualization</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          Advanced 3D point cloud visualization technology showcasing detailed urban models with interactive capabilities
+        </p>
+      </div>
+
+      <div class="bg-light rounded-xl shadow-xl overflow-hidden reveal">
+        <!-- Splat Viewer Container with External HTML Integration -->
+        <div class="relative w-full h-[600px] bg-dark">
+          <!-- Loading Indicator -->
+          <div id="splat-loading" class="absolute inset-0 flex items-center justify-center z-10">
+            <div class="loader"></div>
+            <p class="text-white ml-4">Loading 3D visualization...</p>
+          </div>
+
+          <!-- Embed external HTML file using iframe -->
+          <iframe
+            src="./index1.html"
+            id="splat-iframe"
+            class="w-full h-full border-0"
+            onload="document.getElementById('splat-loading').style.display='none'">
+          </iframe>
+
+          <!-- Controls Overlay - kept here for consistency, but could be moved to splat/index.html -->
+          <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-4 z-20">
+            <button id="rotate-toggle" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all flex items-center">
+              <i class="fa fa-refresh mr-2"></i> Auto-rotate
+            </button>
+            <button id="zoom-in" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all">
+              <i class="fa fa-search-plus"></i>
+            </button>
+            <button id="zoom-out" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all">
+              <i class="fa fa-search-minus"></i>
+            </button>
+            <button id="reset-view" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all">
+              <i class="fa fa-home mr-2"></i> Reset
+            </button>
+          </div>
+
+          <!-- Information Panel -->
+          <div class="absolute top-4 left-4 bg-white/10 backdrop-blur-sm text-white p-4 rounded-lg max-w-xs z-20">
+            <h3 class="font-bold text-lg mb-2">3D Point Cloud Visualization</h3>
+            <p class="text-sm mb-2">Interactive view of urban laser scan data</p>
+            <p class="text-xs text-white/70"><i class="fa fa-info-circle mr-1"></i> Click and drag to rotate, scroll to zoom</p>
+          </div>
+        </div>
+
+        <!-- Splat Features -->
+        <div class="p-6 grid md:grid-cols-3 gap-6">
+          <div class="bg-white p-4 rounded-lg shadow-md">
+            <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-4">
+              <i class="fa fa-eye text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-primary mb-2">High-Resolution Rendering</h3>
+            <p class="text-gray-600 text-sm">
+              Visualize billions of points with photo-realistic quality, preserving fine details of urban structures and textures.
+            </p>
+          </div>
+
+          <div class="bg-white p-4 rounded-lg shadow-md">
+            <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-4">
+              <i class="fa fa-hand-pointer-o text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-primary mb-2">Interactive Exploration</h3>
+            <p class="text-gray-600 text-sm">
+              Intuitive controls for rotating, panning, and zooming to examine specific areas of interest in detail.
+            </p>
+          </div>
+
+          <div class="bg-white p-4 rounded-lg shadow-md">
+            <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-4">
+              <i class="fa fa-sliders text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-primary mb-2">Advanced Controls</h3>
+            <p class="text-gray-600 text-sm">
+              Adjust point size, density, and visualization modes to highlight different features of the scanned environment.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Core Advantages -->
+  <section id="advantages" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">Core Advantages</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          Compared with traditional measurement technologies, 3D laser scanning technology has significant advantages in smart city data collection, providing strong support for urban digital transformation
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Advantage 1 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.1s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-bolt text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">High Efficiency Collection</h3>
+          <p class="text-gray-600">
+            A single device can collect millions of point cloud data per second, significantly improving data collection efficiency, shortening the urban-level data collection cycle,
+            meeting the needs of rapid iteration in smart cities.
+          </p>
+        </div>
+
+        <!-- Advantage 2 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.2s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-crosshairs text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">High-Precision Modeling</h3>
+          <p class="text-gray-600">
+            Spatial positioning accuracy can reach centimeter level, capable of accurately capturing building details and terrain changes, building a high-precision digital foundation for smart cities,
+            ensuring the accuracy of decision analysis.
+          </p>
+        </div>
+
+        <!-- Advantage 3 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.3s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-eye text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">Omnidirectional Perception</h3>
+          <p class="text-gray-600">
+            Can obtain full-space data including urban above-ground, underground, indoor and outdoor areas,弥补传统测量技术的盲区，实现城市空间的全方位数字化。
+            making up for the blind spots of traditional measurement technologies and achieving comprehensive digitalization of urban space.
+          </p>
+        </div>
+
+        <!-- Advantage 4 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.4s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-shield text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">Non-Contact Measurement</h3>
+          <p class="text-gray-600">
+            Can complete data collection without contacting the measured object, especially suitable for scenarios such as historical buildings and dangerous areas, ensuring operational safety while protecting the measured objects.
+          </p>
+        </div>
+
+        <!-- Advantage 5 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.5s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-sitemap text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">Multi-Dimensional Data Fusion</h3>
+          <p class="text-gray-600">
+            Can seamlessly integrate with multi-source data such as images, BIM, and GIS, building a multi-dimensional and multi-level smart city data system, enhancing data application value.
+          </p>
+        </div>
+
+        <!-- Advantage 6 -->
+        <div class="bg-light rounded-xl p-6 shadow-lg card-hover reveal" style="transition-delay: 0.6s">
+          <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-6 transform transition-transform duration-300 hover:scale-125 hover:bg-secondary hover:text-white">
+            <i class="fa fa-refresh text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-primary mb-3">Dynamic Update Capability</h3>
+          <p class="text-gray-600">
+            Supports rapid re-scanning and incremental updates, can timely reflect urban changes, maintain the current status of smart city data, and provide data support for urban dynamic management.
+          </p>
+        </div>
+      </div>
+
+      <!-- Data comparison chart -->
+      <div class="mt-16 bg-white rounded-xl shadow-xl p-6 md:p-8 reveal">
+        <h3 class="text-xl font-bold text-primary mb-6 text-center">3D Laser Scanning vs. Traditional Measurement Technology</h3>
+        <div class="h-80 flex items-center justify-center">
+          <div id="chartLoader" class="loader"></div>
+          <canvas id="comparisonChart" class="w-full h-full hidden"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application Scenarios -->
+  <section id="applications" class="py-20 bg-primary text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold mb-4">Smart City Application Scenarios</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-white/80 max-w-3xl mx-auto text-lg">
+          High-precision data collected by 3D laser scanning technology can be widely applied in various fields of smart city construction, promoting the modernization of urban governance capabilities
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Scenario 1 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.1s">
+          <img src="./Source/case1.png" alt="Urban Planning and Design" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Urban Planning and Design</h3>
+            <p class="text-white/90">
+              Provides high-precision 3D basic data, supports planning scheme simulation, sunlight analysis, floor area ratio calculation, etc., optimizing urban spatial layout.
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.2s">
+          <img src="./Source/case2.png" alt="Smart Transportation" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Smart Transportation</h3>
+            <p class="text-white/90">
+              Builds accurate 3D road models, supporting lane-level navigation, traffic flow analysis, and digital management of road assets.
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario 3 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.3s">
+          <img src="./Source/case3.png" alt="Municipal Facilities Management" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Municipal Facilities Management</h3>
+            <p class="text-white/90">
+              Realizes 3D modeling and digital management of underground pipelines, street lamps, manhole covers and other municipal facilities, improving operation and maintenance efficiency.
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario 4 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.4s">
+          <img src="./Source/case4.png" alt="Urban Emergency Management" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Urban Emergency Management</h3>
+            <p class="text-white/90">
+              Provides accurate 3D basic data for disaster simulation such as earthquakes and floods, optimizes emergency rescue plans, and reduces disaster losses.
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario 5 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.5s">
+          <img src="./Source/case5.png" alt="Historical Building Protection" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Historical Building Protection</h3>
+            <p class="text-white/90">
+              Non-contact acquisition of detailed 3D data of historical buildings, supporting building restoration, virtual display and digital archiving.
+            </p>
+          </div>
+        </div>
+
+        <!-- Scenario 6 -->
+        <div class="relative rounded-xl overflow-hidden group reveal" style="transition-delay: 0.6s">
+          <img src="./Source/city.png" alt="Digital Twin City" class="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110">
+          <div class="absolute inset-0 gradient-overlay flex flex-col justify-end p-6 transform transition-transform duration-300 group-hover:translate-y-0">
+            <h3 class="text-xl font-bold mb-2">Digital Twin City</h3>
+            <p class="text-white/90">
+              Builds a digital twin consistent with the physical city, providing support for urban operation monitoring, simulation analysis and intelligent decision-making.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Studies -->
+  <section id="cases" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">Case Studies</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          We have provided 3D laser scanning data collection services for multiple cities, assisting in smart city construction. Below are some typical cases
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12">
+        <!-- Case 1 -->
+        <div class="bg-light rounded-xl overflow-hidden shadow-lg card-hover reveal" style="transition-delay: 0.1s">
+          <div class="h-64 overflow-hidden">
+            <img src="./Source/eye.png" alt="Urban New District 3D Modeling Project" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+          </div>
+          <div class="p-6">
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              Urban New District Transportation System 3D Modeling
+            </span>
+            <h3 class="text-xl font-bold text-primary mb-3">Wuhan "Urban Smart Eye" Smart City System Project</h3>
+            <p class="text-gray-600 mb-4">
+              The Wuhan Institute of Surveying and Mapping has meticulously developed the "Urban Smart Eye" low-altitude lidar remote sensing monitoring system, taking a significant step forward in the advanced layout of low-altitude infrastructure and expansion of low-altitude application scenarios. It has explored a new path for Wuhan in the modern governance of megacities in fields such as post-approval land supervision and large-scale event security.
+            </p>
+            <div class="flex flex-wrap gap-3 mb-4">
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-map-marker text-secondary mr-1"></i> Wuhan City
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-calendar text-secondary mr-1"></i> 2025
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-check-circle text-accent mr-1"></i> Completed & Accepted
+              </span>
+            </div>
+            <a href="#" class="text-secondary font-medium hover:text-primary transition-colors flex items-center group case-detail-link" data-case="case1">
+              View Details <i class="fa fa-arrow-right ml-1 transform transition-transform duration-300 group-hover:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Case 2 -->
+        <div class="bg-light rounded-xl overflow-hidden shadow-lg card-hover reveal" style="transition-delay: 0.2s">
+          <div class="h-64 overflow-hidden">
+            <img src="./Source/park.png" alt="Old Urban Area Municipal Facilities Digitalization Project" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+          </div>
+          <div class="p-6">
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              Municipal Facilities Digitalization
+            </span>
+            <h3 class="text-xl font-bold text-primary mb-3">Smart City Industrial Park Digitalization Project</h3>
+            <p class="text-gray-600 mb-4">
+              For industrial parks with complex site conditions and narrow internal spaces, using station-based laser scanning equipment would significantly reduce collection efficiency and increase labor and time costs. This project adopted efficient and portable handheld laser scanners for point cloud data collection in industrial parks, completing data acquisition and processing in a short time, facilitating the digital transformation of industrial parks.
+            </p>
+            <div class="flex flex-wrap gap-3 mb-4">
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-map-marker text-secondary mr-1"></i> Guangdong Province
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-calendar text-secondary mr-1"></i> 2025
+              </span>
+              <span class="text-sm bg-white px-3 py-1 rounded-full shadow-sm">
+                <i class="fa fa-check-circle text-accent mr-1"></i> Completed & Accepted
+              </span>
+            </div>
+            <a href="#" class="text-secondary font-medium hover:text-primary transition-colors flex items-center group case-detail-link" data-case="case2">
+              View Details <i class="fa fa-arrow-right ml-1 transform transition-transform duration-300 group-hover:translate-x-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-12 reveal">
+      <a href="javascript:void(0);" id="viewMoreCases" class="inline-flex items-center px-6 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+        View More Cases <i class="fa fa-long-arrow-right ml-2 transform transition-transform duration-300 hover:translate-x-1"></i>
+      </a>
+    </div>
+
+    <!-- Add modal code -->
+    <div id="caseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-xl p-8 max-w-md mx-4 relative">
+        <button id="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+        <div class="text-center">
+          <i class="fa fa-clock text-4xl text-blue-500 mb-4"></i>
+          <h3 class="text-2xl font-bold text-gray-800 mb-2">Coming Soon</h3>
+          <p class="text-gray-600">More exciting cases are being prepared and will be online soon...</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Modal control logic
+      document.addEventListener('DOMContentLoaded', function() {
+        const viewMoreBtn = document.getElementById('viewMoreCases');
+        const modal = document.getElementById('caseModal');
+        const closeModalBtn = document.getElementById('closeModal');
+
+        if (viewMoreBtn && modal) {
+          // Click "View More Cases" to open modal
+          viewMoreBtn.addEventListener('click', function() {
+            modal.classList.remove('hidden');
+          });
+
+          // Click close button to close modal
+          closeModalBtn.addEventListener('click', function() {
+            modal.classList.add('hidden');
+          });
+
+          // Click modal background to close modal
+          modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+              modal.classList.add('hidden');
+            }
+          });
+        }
+      });
+    </script>
+    </div>
+  </section>
+
+  <!-- Technical Parameters -->
+  <section class="py-20 bg-light">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4">Core Equipment Parameters</h2>
+        <div class="w-20 h-1 bg-accent mx-auto mb-6 transform transition-transform duration-500 hover:scale-125"></div>
+        <p class="text-gray-600 max-w-3xl mx-auto text-lg">
+          We use industry-leading 3D laser scanning equipment to ensure high precision and efficiency of data collection
+        </p>
+      </div>
+
+      <div class="overflow-x-auto reveal">
+        <table class="w-full bg-white rounded-xl shadow-lg">
+          <thead>
+            <tr class="bg-primary text-white">
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Model</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Scanning Rate</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Ranging Accuracy</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Scanning Range</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Weight</th>
+              <th class="py-4 px-6 text-left transition-all duration-300 hover:bg-secondary">Application Scenarios</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">P1 3D Laser Scanner</td>
+              <td class="py-4 px-6">200,000 points/sec</td>
+              <td class="py-4 px-6">±2cm</td>
+              <td class="py-4 px-6">40-70m</td>
+              <td class="py-4 px-6">1kg</td>
+              <td class="py-4 px-6">Buildings, monuments, interiors</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">S1 3D Laser Scanner</td>
+              <td class="py-4 px-6">320,000-640,000 points/sec</td>
+              <td class="py-4 px-6">±2cm</td>
+              <td class="py-4 px-6">120m</td>
+              <td class="py-4 px-6">1.8kg</td>
+              <td class="py-4 px-6">Roads, streetscapes, urban components</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">S2 3D Laser Scanner</td>
+              <td class="py-4 px-6">320,000-640,000 points/sec</td>
+              <td class="py-4 px-6">±1.2cm</td>
+              <td class="py-4 px-6">120-300m</td>
+              <td class="py-4 px-6">1.8kg</td>
+              <td class="py-4 px-6">Roads, streetscapes, urban components</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">Vehicle-mounted 3D Laser Scanner</td>
+              <td class="py-4 px-6">320,000-640,000 points/sec</td>
+              <td class="py-4 px-6">±1.2cm</td>
+              <td class="py-4 px-6">120-300m</td>
+              <td class="py-4 px-6">1.8kg</td>
+              <td class="py-4 px-6">Large urban areas, topographic mapping</td>
+            </tr>
+            <tr class="hover:bg-light/50 transition-colors">
+              <td class="py-4 px-6 font-medium">Airborne 3D Laser Scanner</td>
+              <td class="py-4 px-6">320,000-640,000 points/sec</td>
+              <td class="py-4 px-6">±1.2cm</td>
+              <td class="py-4 px-6">120-300m</td>
+              <td class="py-4 px-6">1.8kg</td>
+              <td class="py-4 px-6">Large urban areas, topographic mapping</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Consultation -->
+  <section id="contact" class="py-20 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12">
+          <div>
+            <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-display font-bold text-primary mb-4 reveal">Contact & Consultation</h2>
+            <div class="w-20 h-1 bg-accent mb-6 transform transition-transform duration-500 hover:scale-125 reveal"></div>
+            <p class="text-gray-600 mb-8 text-lg reveal">
+              Whether you want to learn more about 3D laser scanning technology or need customized solutions for your urban projects,
+              our expert team will provide you with professional consulting services.
+            </p>
+
+            <div class="space-y-6 mb-8">
+              <div class="flex items-start reveal" style="transition-delay: 0.1s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-map-marker"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">Company Address</h3>
+                  <p class="text-gray-600">15 Scotts Road, #03-12, Singapore</p>
+                </div>
+              </div>
+
+              <div class="flex items-start reveal" style="transition-delay: 0.2s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-phone"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">Contact Phone</h3>
+                  <p class="text-gray-600">+65 8004922588, +1 833-330-6660</p>
+                </div>
+              </div>
+
+              <div class="flex items-start reveal" style="transition-delay: 0.3s">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-light flex items-center justify-center text-secondary transform transition-transform duration-300 hover:scale-110 hover:bg-secondary hover:text-white">
+                  <i class="fa fa-envelope"></i>
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-lg font-bold text-primary mb-1">Email Address</h3>
+                  <p class="text-gray-600">contact@FJDynamics.com</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex space-x-4 reveal" style="transition-delay: 0.4s">
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-weixin"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-weibo"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-linkedin"></i>
+              </a>
+              <a href="#" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors transform transition-transform duration-300 hover:scale-110">
+                <i class="fa fa-youtube-play"></i>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="bg-light rounded-xl p-8 shadow-lg reveal" style="transition-delay: 0.5s">
+              <h3 class="text-2xl font-bold text-primary mb-6">Send Inquiry</h3>
+              <form>
+                <div class="mb-4">
+                  <label for="name" class="block text-gray-700 font-medium mb-2">Name</label>
+                  <input type="text" id="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-4">
+                  <label for="company" class="block text-gray-700 font-medium mb-2">Company</label>
+                  <input type="text" id="company" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-4">
+                  <label for="phone" class="block text-gray-700 font-medium mb-2">Phone</label>
+                  <input type="tel" id="phone" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]">
+                </div>
+
+                <div class="mb-6">
+                  <label for="message" class="block text-gray-700 font-medium mb-2">Inquiry Content</label>
+                  <textarea id="message" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-all transform hover:scale-[1.02]"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-accent hover:bg-accent/90 text-white font-medium py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:hero-glow">
+                  Submit Inquiry
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white py-12">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="text-2xl font-display font-bold flex items-center mb-4 group">
+
+            <span>FJDynamics</span>
+          </div>
+          <p class="text-white/70 mb-4">
+            Focused on the application of 3D laser scanning technology in smart city fields, providing comprehensive data solutions for urban digital transformation.
+          </p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-weixin text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-weibo text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-linkedin text-xl"></i>
+            </a>
+            <a href="#" class="text-white/70 hover:text-accent transition-colors transform transition-transform duration-300 hover:scale-125">
+              <i class="fa fa-youtube-play text-xl"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">Quick Links</h3>
+          <ul class="space-y-2">
+            <li><a href="#overview" class="text-white/70 hover:text-accent transition-colors">Technology Overview</a></li>
+            <li><a href="#process" class="text-white/70 hover:text-accent transition-colors">Solution Process</a></li>
+            <li><a href="#advantages" class="text-white/70 hover:text-accent transition-colors">Core Advantages</a></li>
+            <li><a href="#applications" class="text-white/70 hover:text-accent transition-colors">Application Scenarios</a></li>
+            <li><a href="#cases" class="text-white/70 hover:text-accent transition-colors">Case Studies</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">Solutions</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">Urban 3D Modeling</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">Municipal Facilities Digitalization</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">Digital Twin City</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">Smart Transportation Solutions</a></li>
+            <li><a href="#" class="text-white/70 hover:text-accent transition-colors">Historical Building Protection</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold mb-4">Contact Us</h3>
+          <ul class="space-y-2">
+            <li class="flex items-start">
+              <i class="fa fa-map-marker text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">15 Scotts Road, #03-12, Singapore</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-phone text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">+65 8004922588, +1 833-330-6660</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-envelope text-accent mt-1 mr-2"></i>
+              <span class="text-white/70">contact@FJDynamics.com</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-8 text-center text-white/50 text-sm">
+        <p>© 2025 FJDynamics. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top button -->
+  <button id="back-to-top" class="fixed bottom-8 right-8 bg-accent hover:bg-accent/90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all transform hover:-translate-y-1 opacity-0 invisible">
+    <i class="fa fa-chevron-up"></i>
+  </button>
+
+  <!-- Case detail modal -->
+  <div id="case-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-black/70 modal-backdrop" id="modal-backdrop"></div>
+    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto modal-content">
+      <button id="close-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center z-10 transition-colors">
+        <i class="fa fa-times"></i>
+      </button>
+      <div id="modal-content" class="p-6 md:p-8">
+        <!-- Modal content will be dynamically populated via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // Navigation scroll effect
+    const navbar = document.getElementById('navbar');
+    const backToTop = document.getElementById('back-to-top');
+
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 100) {
+        navbar.classList.add('bg-primary', 'shadow-lg');
+        navbar.classList.remove('bg-transparent');
+
+        backToTop.classList.remove('opacity-0', 'invisible');
+        backToTop.classList.add('opacity-100', 'visible');
+      } else {
+        navbar.classList.remove('bg-primary', 'shadow-lg');
+        navbar.classList.add('bg-transparent');
+
+        backToTop.classList.add('opacity-0', 'invisible');
+        backToTop.classList.remove('opacity-100', 'visible');
+      }
+
+      // Animation when elements enter viewport
+      revealElements();
+    });
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = menuToggle.querySelector('i');
+
+    menuToggle.addEventListener('click', function() {
+      mobileMenu.classList.toggle('hidden');
+
+      if (!mobileMenu.classList.contains('hidden')) {
+        setTimeout(() => {
+          mobileMenu.classList.remove('-translate-y-2', 'opacity-0');
+          mobileMenu.classList.add('translate-y-0', 'opacity-100');
+        }, 10);
+        menuIcon.classList.remove('fa-bars');
+        menuIcon.classList.add('fa-times', 'rotate-90');
+      } else {
+        mobileMenu.classList.add('-translate-y-2', 'opacity-0');
+        mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+        menuIcon.classList.remove('fa-times', 'rotate-90');
+        menuIcon.classList.add('fa-bars');
+      }
+    });
+
+    // Close mobile menu (after clicking navigation links)
+    const mobileLinks = mobileMenu.querySelectorAll('a');
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', function() {
+        mobileMenu.classList.add('hidden', '-translate-y-2', 'opacity-0');
+        mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+        menuIcon.classList.remove('fa-times', 'rotate-90');
+        menuIcon.classList.add('fa-bars');
+      });
+    });
+
+    // Back to top functionality
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // Animation when elements enter viewport
+    function revealElements() {
+      const reveals = document.querySelectorAll('.reveal');
+
+      for (let i = 0; i < reveals.length; i++) {
+        const windowHeight = window.innerHeight;
+        const elementTop = reveals[i].getBoundingClientRect().top;
+        const elementVisible = 150;
+
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add('active');
+        }
+      }
+    }
+
+    // Case detail data - updated content for first project
+    const caseDetails = {
+      case1: {
+        title: "Wuhan Urban Smart Eye Smart City System Project",
+        category: "Urban New District Transportation System 3D Modeling",
+        coverImage: "./Source/solution1.png",
+        content: `
+          <p class="mb-4">Wuhan Institute of Surveying and Mapping has built a complete urban transportation intelligent management system centered on "real 3D + urban smart eye", supporting smart planning, construction and management of the new district.</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Project Background</h4>
+          <p class="mb-4">As a national central city, Wuhan is accelerating the construction of smart cities. To meet the needs of the rapid development of new districts, it is necessary to establish a set of high-precision, full-element, updatable 3D spatial information systems to provide data support for urban planning, construction management, public services, etc.</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Core Service Content</h4>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">1. High-precision Real 3D Modeling</h5>
+          <p class="mb-4">Using lidar scanning and UAV oblique photography technology, centimeter-level real 3D modeling of the entire city has been completed, providing an accurate spatial foundation for traffic analysis.</p>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">2. Digital Surface Model Application</h5>
+          <p class="mb-4">Using the most comprehensive digital surface model data, automatic planning of safe routes for smart city transportation is realized, ensuring safe and efficient urban monitoring.</p>
+
+          <h5 class="text-lg font-bold text-secondary mt-4 mb-2">3. Real-time Data Fusion</h5>
+          <p class="mb-4">Integrated more than 400 high-definition video surveillance, traffic flow data, subway passenger flow data, etc., to build a comprehensive traffic monitoring network.</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Technical Solution</h4>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>Using airborne lidar system to complete large-scale terrain and building contour data collection</li>
+            <li>Using vehicle-mounted mobile measurement system to collect road and street building facade data</li>
+            <li>Obtaining detailed models of key areas and buildings through ground 3D laser scanners</li>
+            <li>Combining high-definition image data for texture mapping and semantic annotation</li>
+            <li>Building a unified coordinate reference system to achieve multi-source data fusion</li>
+          </ul>
+
+          <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <img src="./Source/solution1.png" alt="Project site image 1" class="rounded-lg shadow-md w-full h-auto">
+            <img src="./Source/solution2.png" alt="Project site image 2" class="rounded-lg shadow-md w-full h-auto">
+          </div>
+
+          <div class="mt-6 p-4 bg-light rounded-lg">
+            <h4 class="text-lg font-bold text-primary mb-2">Project Highlights</h4>
+            <p>The system deeply aggregates various urban operation data such as real-time weather, traffic situation, and subway station passenger flow, and real-time monitors core indicators such as passenger flow density and traffic load, achieving millisecond-level perception of traffic dynamic information. The innovative adoption of the "space-air-ground" integrated data collection scheme has increased data production efficiency by more than 6 times compared with traditional methods, providing a replicable technical solution for large-scale urban 3D modeling.</p>
+          </div>
+        `
+      },
+      case2: {
+        title: "Smart City Industrial Park Digitalization Project",
+        category: "Municipal Facilities Digitalization",
+        coverImage: "./Source/park.png",
+        content: `
+          <p class="mb-4">In view of the characteristics of narrow space, dense facilities and complex site in industrial parks, this project adopts handheld laser scanning technology to quickly complete 3D data collection and modeling of 30 square kilometers of parks, providing data support for the digital transformation of parks.</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Project Background</h4>
+          <p class="mb-4">The industrial park is a national economic and technological development zone, gathering a large number of manufacturing enterprises. With the development of intelligent manufacturing and industrial Internet, the park management urgently needs to establish a set of high-precision 3D digital models to support park planning optimization, facility management, safety monitoring and emergency response.</p>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Technical Challenges</h4>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>Narrow internal roads in the park, making it difficult for large equipment to pass</li>
+            <li>Dense factory buildings, serious occlusion, low efficiency of traditional measurement methods</li>
+            <li>Complex industrial facilities requiring detailed modeling</li>
+            <li>Production areas cannot be interrupted for a long time, requiring rapid data collection</li>
+            <li>Need to collect both above-ground buildings and underground pipeline data</li>
+          </ul>
+
+          <h4 class="text-xl font-bold text-primary mt-6 mb-3">Solution</h4>
+          <p class="mb-4">According to the characteristics of the park, the project innovatively adopts a technical scheme based on handheld laser scanning supplemented by ground station scanning:</p>
+          <ul class="list-disc pl-5 mb-4 space-y-2">
+            <li>Using lightweight handheld laser scanners, flexibly shuttling between factory buildings, with an average daily collection area of 2-3 square kilometers</li>
+            <li>Adopting SLAM technology, no need to set control points, realizing markerless rapid scanning</li>
+            <li>Using high-precision scanning mode for key equipment and complex areas to obtain detailed data</li>
+            <li>Combining with underground pipeline detection data to build an integrated above-ground and underground model</li>
+            <li>Developing an automated data processing pipeline to realize automatic denoising, stitching and modeling of point clouds</li>
+          </ul>
+
+          <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <img src="./Source/fac1.png" alt="Project site image 1" class="rounded-lg shadow-md w-full h-auto">
+            <img src="./Source/fac2.png" alt="Project site image 2" class="rounded-lg shadow-md w-full h-auto">
+          </div>
+
+
+
+          <div class="mt-6 p-4 bg-light rounded-lg">
+            <h4 class="text-lg font-bold text-primary mb-2">Application Benefits</h4>
+            <p>After the implementation of the project, the park management efficiency has increased by 40%, facility maintenance costs have decreased by 30%, and emergency response time has been shortened by 50%. The park planning optimization scheme based on 3D models has saved more than 20 million yuan in land costs for enterprises, and has been highly praised by the park management and enterprises.</p>
+          </div>
+        `
+      }
+    };
+
+    // Case detail modal functionality
+    const caseModal = document.getElementById('case-modal');
+    const modalContent = document.getElementById('modal-content');
+    const closeModal = document.getElementById('close-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const caseLinks = document.querySelectorAll('.case-detail-link');
+
+    // Open modal
+    caseLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent default jump behavior
+        const caseId = this.getAttribute('data-case');
+        const caseData = caseDetails[caseId];
+
+        if (caseData) {
+          // Populate modal content
+          modalContent.innerHTML = `
+            <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm font-medium rounded-full mb-4">
+              ${caseData.category}
+            </span>
+            <h2 class="text-2xl font-bold text-primary mb-6">${caseData.title}</h2>
+            <div class="rounded-xl overflow-hidden shadow-lg mb-6">
+              <img src="${caseData.coverImage}" alt="${caseData.title}" class="w-full h-auto">
+            </div>
+            <div class="prose max-w-none">
+              ${caseData.content}
+            </div>
+          `;
+
+          // Show modal
+          caseModal.classList.remove('hidden');
+          // Prevent page scrolling
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    // Close modal
+    function hideModal() {
+      caseModal.classList.add('hidden');
+      // Restore page scrolling
+      document.body.style.overflow = '';
+    }
+
+    closeModal.addEventListener('click', hideModal);
+    modalBackdrop.addEventListener('click', hideModal);
+
+    // Close modal with ESC key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !caseModal.classList.contains('hidden')) {
+        hideModal();
+      }
+    });
+
+    // Show visible elements on initial load
+    window.addEventListener('load', function() {
+      // Delay display to ensure animation visibility
+      setTimeout(() => {
+        revealElements();
+
+        // Initialize chart with loading animation
+        setTimeout(() => {
+          initChart();
+        }, 1000);
+      }, 300);
+    });
+
+    // Technical comparison chart
+    function initChart() {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const chartLoader = document.getElementById('chartLoader');
+
+      // Hide loading animation, show chart
+      chartLoader.classList.add('hidden');
+      document.getElementById('comparisonChart').classList.remove('hidden');
+
+      const comparisonChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Data Accuracy', 'Collection Efficiency', 'Coverage Range', 'Detail Representation', 'Cost Effectiveness', 'Update Speed'],
+          datasets: [
+            {
+              label: '3D Laser Scanning',
+              data: [95, 90, 85, 95, 75, 85],
+              backgroundColor: 'rgba(26, 115, 232, 0.2)',
+              borderColor: 'rgba(26, 115, 232, 1)',
+              pointBackgroundColor: 'rgba(26, 115, 232, 1)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgba(26, 115, 232, 1)'
+            },
+            {
+              label: 'Traditional Measurement',
+              data: [65, 40, 60, 50, 30, 30],
+              backgroundColor: 'rgba(158, 158, 158, 0.2)',
+              borderColor: 'rgba(158, 158, 158, 1)',
+              pointBackgroundColor: 'rgba(158, 158, 158, 1)',
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: 'rgba(158, 158, 158, 1)'
+            }
+          ]
+        },
+        options: {
+          animation: {
+            duration: 2000,
+            easing: 'easeOutQuart'
+          },
+          scales: {
+            r: {
+              angleLines: {
+                display: true
+              },
+              suggestedMin: 0,
+              suggestedMax: 100
+            }
+          },
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    // Add global animation styles
+    document.head.insertAdjacentHTML('beforeend', `
+      <style>
+        @keyframes zoom {
+          from { transform: scale(1); }
+          to { transform: scale(1.05); }
+        }
+      </style>
+    `);
+  </script>
+
+
+</body></html>

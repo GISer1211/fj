@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Laser Scanner - Building Facade Mapping Data Collection Solution</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <!-- Configure Tailwind custom colors and fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        accent: '#722ED1',
+                        dark: '#1D2129',
+                        light: '#F2F3F5'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #165DFF 0%, #722ED1 100%);
+            }
+            .case-card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .case-card-hover:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- Navigation Bar -->
+    <header id="navbar" class="fixed w-full bg-white/95 shadow-sm z-50 transition-custom">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <img src="./Source/fj.jpeg" alt="FJDynamics logo" class="h-14 w-auto mr-3">
+                    <span class="text-2xl font-display font-bold text-black">FJDynamics</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#overview" class="text-gray-600 hover:text-primary transition-custom">Overview</a>
+                    <a href="#technology" class="text-gray-600 hover:text-primary transition-custom">Technical Principles</a>
+                    <a href="#process" class="text-gray-600 hover:text-primary transition-custom">Workflow</a>
+                    <a href="#advantages" class="text-gray-600 hover:text-primary transition-custom">Technical Advantages</a>
+                    <a href="#cases" class="text-gray-600 hover:text-primary transition-custom">Practical Cases</a>
+                    <a href="#application" class="text-gray-600 hover:text-primary transition-custom">Application Scenarios</a>
+                    <a href="#contact" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-primary/90 transition-custom">Contact Us</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="menu-toggle" class="md:hidden text-gray-600 hover:text-primary">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 space-y-3">
+                <a href="#overview" class="block text-gray-600 hover:text-primary py-2 transition-custom">Overview</a>
+                <a href="#technology" class="block text-gray-600 hover:text-primary py-2 transition-custom">Technical Principles</a>
+                <a href="#process" class="block text-gray-600 hover:text-primary py-2 transition-custom">Workflow</a>
+                <a href="#advantages" class="block text-gray-600 hover:text-primary py-2 transition-custom">Technical Advantages</a>
+                <a href="#cases" class="block text-gray-600 hover:text-primary py-2 transition-custom">Practical Cases</a>
+                <a href="#application" class="block text-gray-600 hover:text-primary py-2 transition-custom">Application Scenarios</a>
+                <a href="#contact" class="block bg-primary text-white px-5 py-2 rounded-full text-center hover:bg-primary/90 transition-custom">Contact Us</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="pt-28 pb-20 md:pt-40 md:pb-32 bg-gradient-to-b from-light to-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2 space-y-6">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-dark">
+                        3D Laser Scanning Technology<br>
+                        <span class="text-primary">Building Facade Mapping</span> Data Collection Solution
+                    </h1>
+                    <p class="text-lg text-gray-600 max-w-xl">
+                        Utilizing advanced 3D laser scanning technology to quickly and accurately acquire building facade data, providing reliable foundational data support for architectural surveying, renovation, and maintenance.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <a href="#technology" class="bg-primary text-white px-8 py-3 rounded-full hover:bg-primary/90 transition-custom shadow-lg hover:shadow-xl flex items-center gap-2">
+                            <span>Learn About Technology</span>
+                            <i class="fa fa-arrow-right"></i>
+                        </a>
+                        <a href="#cases" class="bg-white text-primary border border-primary px-8 py-3 rounded-full hover:bg-gray-50 transition-custom flex items-center gap-2">
+                            <span>View Cases</span>
+                            <i class="fa fa-image"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:w-1/2">
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl transform hover:scale-[1.02] transition-custom">
+                        <img src="./Source/house.jpg" alt="3D laser scanner working on building facade" class="w-full h-auto">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                            <span class="text-white font-medium">High-precision 3D laser scanning field operation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Industry Pain Points</h2>
+                <p class="text-gray-600 text-lg">3D laser scanning technology provides a revolutionary solution for building facade data collection, completely transforming traditional measurement methods</p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-custom border border-gray-100">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-lightbulb-o text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">What is 3D Laser Scanning</h3>
+                    <p class="text-gray-600">
+                        3D laser scanning technology performs high-density sampling of object surfaces by emitting laser beams, quickly acquiring 3D coordinate information of object surfaces to generate precise point cloud data models.
+                    </p>
+                </div>
+
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-custom border border-gray-100">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-building-o text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Building Facade Data Collection</h3>
+                    <p class="text-gray-600">
+                        Comprehensive scanning of building exteriors and facade structures to obtain comprehensive data including contours, dimensions, textures, and damage conditions, providing a foundation for facade mapping.
+                    </p>
+                </div>
+
+                <div class="bg-light rounded-xl p-8 shadow-sm hover:shadow-md transition-custom border border-gray-100">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-cogs text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Data Application Value</h3>
+                    <p class="text-gray-600">
+                        The collected high-precision data can be directly used in various fields such as building facade drawing, renovation design, historical building preservation, and BIM model construction, improving work efficiency and accuracy.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-16 bg-gradient-primary rounded-2xl overflow-hidden">
+                <div class="grid md:grid-cols-2">
+                    <div class="p-8 md:p-12 flex flex-col justify-center">
+                        <h3 class="text-2xl font-bold text-white mb-4">Traditional Measurement vs 3D Laser Scanning</h3>
+                        <p class="text-white/90 mb-6">
+                            Compared with traditional measurement methods such as tape measures and total stations, 3D laser scanning technology has significant advantages in efficiency, accuracy, and data integrity.
+                        </p>
+                        <ul class="space-y-3 text-white">
+                            <li class="flex items-start gap-3">
+                                <i class="fa fa-check-circle mt-1"></i>
+                                <span>Data collection efficiency increased by over 80%</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa fa-check-circle mt-1"></i>
+                                <span>Measurement accuracy up to millimeter level</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa fa-check-circle mt-1"></i>
+                                <span>Able to obtain data of complex structures that are difficult to measure with traditional methods</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fa fa-check-circle mt-1"></i>
+                                <span>Non-contact measurement ensures operational safety</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 md:p-12">
+                        <canvas id="comparisonChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Principles Section -->
+    <section id="technology" class="py-20 bg-light">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Technical Principles</h2>
+                <p class="text-gray-600 text-lg">Gain an in-depth understanding of how 3D laser scanning technology achieves high-precision collection of building facade data</p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2">
+                    <div class="relative">
+                        <video autoplay loop muted controls class="w-full h-auto rounded-xl shadow-lg">
+                            <source src="./Source2/1.mp4" type="video/mp4">
+                            Your browser does not support video playback
+                        </video>
+                        <div class="absolute -bottom-6 -right-6 bg-white p-4 rounded-lg shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-secondary/20 rounded-full flex items-center justify-center">
+                                    <i class="fa fa-crosshairs text-secondary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Laser ranging accuracy</p>
+                                    <p class="text-sm text-gray-500">±1.2cm @ 50m</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 space-y-6">
+                    <h3 class="text-2xl font-bold">3D Laser Scanning Working Principle</h3>
+                    <p class="text-gray-600">
+                        3D laser scanners measure the time difference or phase difference between laser emission and reflection to calculate the distance from the scanner to the target point. Combined with the horizontal and vertical angles of the scanner, the 3D coordinates of the target point are determined.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center">
+                                <span class="font-bold text-primary">1</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Laser Emission and Reception</h4>
+                                <p class="text-gray-600 text-sm">The scanner emits a laser beam, which reflects off the object surface and is captured by the receiver</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center">
+                                <span class="font-bold text-primary">2</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Distance Calculation</h4>
+                                <p class="text-gray-600 text-sm">Distance is calculated based on laser flight time or phase changes, with accuracy up to centimeter level</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center">
+                                <span class="font-bold text-primary">3</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">3D Coordinate Generation</h4>
+                                <p class="text-gray-600 text-sm">3D spatial coordinates of each point are calculated by combining angle information from the scanner</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center">
+                                <span class="font-bold text-primary">4</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Point Cloud Data Formation</h4>
+                                <p class="text-gray-600 text-sm">A large collection of 3D point data forms a point cloud model, completely representing the object's surface morphology</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <h3 class="text-2xl font-bold text-center mb-12">Core Technical Parameters</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">640,000+</div>
+                        <p class="text-gray-600">Points/second scanning rate</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">±1.2cm</div>
+                        <p class="text-gray-600">Ranging accuracy</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">360°×270°</div>
+                        <p class="text-gray-600">Scanning field of view</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm text-center">
+                        <div class="text-3xl font-bold text-primary mb-2">300m</div>
+                        <p class="text-gray-600">Maximum scanning distance</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section id="process" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-18">
+                <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-5 text-gray-900 tracking-tight">Workflow</h2>
+                <p class="text-gray-600 text-lg md:text-xl leading-relaxed">The complete implementation steps for building facade data collection, from preliminary preparation to final result delivery</p>
+                <div class="w-24 h-1.5 bg-blue-600 mx-auto mt-8 rounded-full shadow-md"></div>
+            </div>
+
+            <div class="relative max-w-5xl mx-auto">
+                <!-- Process Line -->
+                <div class="process-line hidden md:block absolute left-8 top-0 bottom-0 w-0.5 bg-blue-200"></div>
+
+                <!-- Process Steps -->
+                <div class="space-y-12 md:space-y-20 relative">
+                    <!-- Step 1 -->
+                    <div class="step-card bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 relative transform hover:-translate-y-1">
+                        <div class="flex items-start">
+                            <div class="step-number w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-xl mr-5 shadow-md">1</div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mb-4 text-gray-900">Project Planning and Site Survey</h3>
+                                <p class="text-gray-700 text-base md:text-lg leading-relaxed">
+                                    Understand project requirements, determine scanning range and accuracy requirements, conduct site surveys, evaluate scanning environment, and formulate scanning plans and equipment deployment plans.
+                                </p>
+                                <ul class="mt-4 text-gray-600 text-sm md:text-base list-disc pl-5 space-y-2">
+                                    <li class="leading-relaxed">Requirement analysis and goal determination</li>
+                                    <li class="leading-relaxed">Site environment assessment and measurement</li>
+                                    <li class="leading-relaxed">Scanning scheme design and optimization</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step-card bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 relative transform hover:-translate-y-1">
+                        <div class="flex items-start">
+                            <div class="step-number w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-xl mr-5 shadow-md">2</div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mb-4 text-gray-900">Scanning Marker Placement</h3>
+                                <p class="text-gray-700 text-base md:text-lg leading-relaxed">
+                                    Reasonably place reflective markers in the scanning area for subsequent registration and alignment of point cloud data, ensuring precise alignment of scanning data from different positions.
+                                </p>
+                                <ul class="mt-4 text-gray-600 text-sm md:text-base list-disc pl-5 space-y-2">
+                                    <li class="leading-relaxed">Marker position planning</li>
+                                    <li class="leading-relaxed">High-precision placement and measurement</li>
+                                    <li class="leading-relaxed">Position recording and numbering</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="step-card bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 relative transform hover:-translate-y-1">
+                        <div class="flex items-start">
+                            <div class="step-number w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-xl mr-5 shadow-md">3</div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mb-4 text-gray-900">3D Laser Scanning Operation</h3>
+                                <p class="text-gray-700 text-base md:text-lg leading-relaxed">
+                                    According to the preset plan, use 3D laser scanners to perform multi-angle, comprehensive scanning of building facades, acquire high-density point cloud data, and collect image information simultaneously.
+                                </p>
+                                <ul class="mt-4 text-gray-600 text-sm md:text-base list-disc pl-5 space-y-2">
+                                    <li class="leading-relaxed">Multi-station scanning planning</li>
+                                    <li class="leading-relaxed">High-precision data collection</li>
+                                    <li class="leading-relaxed">Real-time quality inspection</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="step-card bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 relative transform hover:-translate-y-1">
+                        <div class="flex items-start">
+                            <div class="step-number w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-xl mr-5 shadow-md">4</div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mb-4 text-gray-900">Point Cloud Data Processing and Modeling</h3>
+                                <p class="text-gray-700 text-base md:text-lg leading-relaxed">
+                                    Perform preprocessing, registration, denoising, and simplification on point cloud data to generate a complete 3D point cloud model, and perform coordinate system unification and accuracy verification.
+                                </p>
+                                <ul class="mt-4 text-gray-600 text-sm md:text-base list-disc pl-5 space-y-2">
+                                    <li class="leading-relaxed">Point cloud registration and alignment</li>
+                                    <li class="leading-relaxed">Data cleaning and optimization</li>
+                                    <li class="leading-relaxed">3D model generation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="step-card bg-white p-6 md:p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 relative transform hover:-translate-y-1">
+                        <div class="flex items-start">
+                            <div class="step-number w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-xl mr-5 shadow-md">5</div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mb-4 text-gray-900">Facade Mapping and Result Delivery</h3>
+                                <p class="text-gray-700 text-base md:text-lg leading-relaxed">
+                                    Based on the processed point cloud data, extract various parameters of the building facade, draw precise facade drawings, generate data reports, and complete result delivery and technical disclosure.
+                                </p>
+                                <ul class="mt-4 text-gray-600 text-sm md:text-base list-disc pl-5 space-y-2">
+                                    <li class="leading-relaxed">CAD drawing creation</li>
+                                    <li class="leading-relaxed">Data report generation</li>
+                                    <li class="leading-relaxed">Result delivery and archiving</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Added Video Section -->
+            <div class="mt-24 text-center max-w-5xl mx-auto">
+                <h3 class="text-2xl md:text-3xl font-bold mb-8 text-gray-900">3D Laser Scanning Work Process Demonstration</h3>
+                <div class="video-container mx-auto rounded-xl overflow-hidden shadow-xl">
+                    <video controls class="w-full h-auto object-cover" preload="metadata">
+                        <source src="./Source2/2.mp4" type="video/mp4">
+                        Your browser does not support video playback
+                    </video>
+                </div>
+                <p class="text-gray-600 mt-6 text-base md:text-lg">The video demonstrates the application and operation process of 3D laser scanners in actual projects</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 bg-white">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 reveal">
+      <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-display font-bold text-primary mb-4">Capture Every Detail of Facades, Point Clouds Lay the Foundation for Smart Cities</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        Drag the slider to visually compare the effects of 3D laser scanning technology in building side facade measurement
+      </p>
+    </div>
+
+    <div class="max-w-4xl mx-auto reveal">
+      <!-- Image Comparison Container -->
+      <div class="relative h-[500px] md:h-[600px] rounded-xl overflow-hidden shadow-2xl" id="comparison-container">
+        <!-- Left Image - Traditional Measurement Result -->
+        <div class="absolute inset-0">
+          <img src="./Source2/compare2.png" class="w-full h-full object-cover">
+          <div class="absolute bottom-4 left-4 bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-sm">
+
+          </div>
+        </div>
+
+        <!-- Right Image - 3D Laser Scanning Result -->
+        <div class="absolute inset-0 w-1/2 overflow-hidden" id="comparison-overlay">
+          <img src="./Source2/compare1.png"  class="w-[200%] h-full object-cover">
+          <div class="absolute bottom-4 right-4 bg-primary/90 text-white px-4 py-2 rounded-lg backdrop-blur-sm">
+
+          </div>
+        </div>
+
+        <!-- Slider -->
+        <div class="absolute top-0 bottom-0 left-1/2 w-1 bg-white cursor-ew-resize" id="comparison-slider">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center">
+            <i class="fa fa-arrows-h text-primary text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Explanation -->
+      <div class="mt-8 grid md:grid-cols-2 gap-6 text-center">
+        <div class="bg-light p-6 rounded-lg">
+          <h3 class="text-lg font-bold text-primary mb-3">High-Precision Point Cloud Data</h3>
+          <p class="text-gray-600">
+            Using FJD scanners, collection efficiency is high with excellent detail representation, suitable for high-precision measurement of various building side facade scenarios.
+          </p>
+        </div>
+        <div class="bg-light p-6 rounded-lg">
+          <h3 class="text-lg font-bold text-primary mb-3">High-Precision Mapping Results</h3>
+          <p class="text-gray-600">
+            Centimeter-level accuracy, high-efficiency collection, complete preservation of detailed features, meeting the high-precision mapping requirements for side facades.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JavaScript for Comparison Slider Component -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Get elements
+  const container = document.getElementById('comparison-container');
+  const overlay = document.getElementById('comparison-overlay');
+  const slider = document.getElementById('comparison-slider');
+
+  // Initial state
+  let isDragging = false;
+
+  // Function to calculate position
+  function updateSliderPosition(clientX) {
+    // Get container position and width
+    const rect = container.getBoundingClientRect();
+    const containerWidth = rect.width;
+    const containerLeft = rect.left;
+
+    // Calculate slider position (relative to container)
+    let position = (clientX - containerLeft) / containerWidth;
+
+    // Limit position between 0 and 1
+    position = Math.max(0, Math.min(position, 1));
+
+    // Update slider and overlay position
+    const percentage = position * 100;
+    slider.style.left = `${percentage}%`;
+    overlay.style.width = `${percentage}%`;
+  }
+
+  // Mouse/touch events
+  function startDrag(e) {
+    isDragging = true;
+    container.classList.add('cursor-grabbing');
+
+    // Handle initial position
+    if (e.type === 'mousedown') {
+      updateSliderPosition(e.clientX);
+    } else if (e.type === 'touchstart') {
+      updateSliderPosition(e.touches[0].clientX);
+    }
+
+    // Add animation class
+    slider.querySelector('div').classList.add('scale-110');
+    slider.querySelector('div').classList.add('bg-accent');
+    slider.querySelector('i').classList.add('text-white');
+  }
+
+  function drag(e) {
+    if (!isDragging) return;
+
+    // Prevent default behavior (e.g., page scrolling)
+    e.preventDefault();
+
+    // Update position
+    if (e.type === 'mousemove') {
+      updateSliderPosition(e.clientX);
+    } else if (e.type === 'touchmove') {
+      updateSliderPosition(e.touches[0].clientX);
+    }
+  }
+
+  function endDrag() {
+    isDragging = false;
+    container.classList.remove('cursor-grabbing');
+
+    // Remove animation class
+    slider.querySelector('div').classList.remove('scale-110');
+    slider.querySelector('div').classList.remove('bg-accent');
+    slider.querySelector('i').classList.remove('text-white');
+  }
+
+  // Add event listeners
+  slider.addEventListener('mousedown', startDrag);
+  slider.addEventListener('touchstart', startDrag);
+
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('touchmove', drag);
+
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchend', endDrag);
+
+  // Allow clicking anywhere on container to move slider
+  container.addEventListener('click', function(e) {
+    if (!isDragging) {
+      if (e.type === 'click') {
+        updateSliderPosition(e.clientX);
+      }
+    }
+  });
+
+  // Recalculate on window resize
+  window.addEventListener('resize', function() {
+    // Maintain current ratio
+    const currentPercentage = parseFloat(slider.style.left) || 50;
+    slider.style.left = `${currentPercentage}%`;
+    overlay.style.width = `${currentPercentage}%`;
+  });
+});
+</script>
+
+
+
+
+    <!-- Technical Advantages Section -->
+    <section id="advantages" class="py-20 bg-light">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Technical Advantages</h2>
+                <p class="text-gray-600 text-lg">Compared with traditional measurement methods, 3D laser scanning technology has significant advantages in building facade data collection</p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-bolt text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">High Efficiency</h3>
+                    <p class="text-gray-600">
+                        A single scan can acquire millions of point data, significantly reducing field operation time. For complex building facades, efficiency can be 5-10 times higher than traditional methods.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-bullseye text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">High Precision</h3>
+                    <p class="text-gray-600">
+                        Measurement accuracy can reach millimeter level, fully meeting the precision requirements of architectural mapping, avoiding errors caused by human factors in traditional measurement.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-picture-o text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Complete Data</h3>
+                    <p class="text-gray-600">
+                        Comprehensive collection of all detailed information of building facades, including complex decorations, reliefs, components, etc., with data integrity far superior to traditional measurement methods.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-shield text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Safe and Reliable</h3>
+                    <p class="text-gray-600">
+                        Non-contact measurement, especially suitable for data collection of high-rise building facades, eliminating the need for personnel to climb and greatly reducing operational risks.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-random text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Digital Results</h3>
+                    <p class="text-gray-600">
+                        Directly obtain digital 3D models, which can be easily integrated with CAD, BIM and other design software, providing data support for subsequent design and analysis.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-custom group">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-custom">
+                        <i class="fa fa-money text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">High Cost-Effectiveness</h3>
+                    <p class="text-gray-600">
+                        Although the initial equipment investment is relatively high, considering the efficiency improvement, data quality enhancement and subsequent application value, the overall cost-effectiveness is significant.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Practical Cases Section -->
+    <section id="cases" class="py-20 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Practical Case Demonstrations</h2>
+                <p class="text-gray-600 text-lg">Successful application examples of 3D laser scanning technology in building facade data collection</p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <!-- Case 1: Historical Building Preservation -->
+            <div class="mb-20">
+                <div class="bg-light rounded-2xl overflow-hidden shadow-lg">
+                    <div class="grid md:grid-cols-2">
+                        <div class="p-8 md:p-10">
+                            <span class="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">Urban Building Renovation</span>
+                            <h3 class="text-2xl font-bold mb-4">Protection and Renovation of Old Buildings</h3>
+                            <p class="text-gray-600 mb-6">
+                                To realize the people's vision of "decent housing and livable communities", the country is increasing policy and financial support to promote the renewal and transformation of old residential areas and urban beautification. As an important part of the urban landscape, the safety, firmness, and cleanliness of building facades are closely related to the safety of residents' living and travel. How to quickly and accurately obtain 3D spatial information of building facades and draw building facade drawings has become an urgent problem in current urban building renewal and beautification work.
+                            </p>
+
+                            <div class="space-y-4 mb-6">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-6 h-6 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5">
+                                        <i class="fa fa-check text-primary text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-600">Technicians can quickly obtain dense point cloud data including all details by walking around the building facade with the device. No need for scaffolding or aerial work platforms, with minimal requirements for operating space.</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-6 h-6 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5">
+                                        <i class="fa fa-check text-primary text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-600">Point cloud data is directly imported into processing software to automatically generate high-precision triangular mesh models and texture maps.</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-6 h-6 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5">
+                                        <i class="fa fa-check text-primary text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-600">On-site scanning only takes 1 day, while traditional measurement is expected to take more than 15 days</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-6 h-6 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5">
+                                        <i class="fa fa-check text-primary text-sm"></i>
+                                    </div>
+                                    <p class="text-gray-600">Provides accurate 3D data foundation for renovation design, ensuring "restoration as original"</p>
+                                </div>
+                            </div>
+
+                            <!-- View Complete Case Button -->
+                            <a href="#" id="openCaseVideo" class="inline-flex items-center text-primary font-medium hover:underline cursor-pointer">
+                                <span>View Complete Case</span>
+                                <i class="fa fa-arrow-right ml-2"></i>
+                            </a>
+                        </div>
+
+                        <!-- Image Grid Area - Fixed display issue -->
+                        <div class="p-4 h-80 md:h-auto flex items-center justify-center">
+                            <div class="grid grid-cols-2 grid-rows-2 gap-2 w-full h-full">
+                                <img src="./Source2/41.png" alt="Ancient cultural relic building exterior" class="rounded-lg object-cover w-full h-full transform transition-transform duration-300 hover:scale-105">
+                                <img src="./Source2/42.png" alt="Ancient dwelling facade detail scanning" class="rounded-lg object-cover w-full h-full transform transition-transform duration-300 hover:scale-105">
+                                <img src="./Source2/43.png" alt="Point cloud data model" class="rounded-lg object-cover w-full h-full transform transition-transform duration-300 hover:scale-105">
+                                <img src="./Source2/44.png" alt="Generated facade drawings" class="rounded-lg object-cover w-full h-full transform transition-transform duration-300 hover:scale-105">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Popup Modal -->
+        <div id="caseVideoModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+            <div class="relative w-full max-w-4xl bg-white rounded-xl overflow-hidden shadow-2xl transform transition-all scale-95 opacity-0" id="modalContent">
+                <!-- Close Button -->
+                <button id="closeCaseVideo" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center z-10 hover:bg-black/70 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+
+                <!-- Video Container -->
+                <div class="aspect-video w-full">
+                    <video
+                        id="caseVideo"
+                        src="./Source2/case.mp4"
+                        class="w-full h-full object-contain"
+                        controls
+                        poster="case-thumbnail.jpg"
+                        preload="metadata"
+                    >
+                        Your browser does not support video playback
+                    </video>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popup Control Script -->
+        <script>
+            // Get elements
+            const modal = document.getElementById('caseVideoModal');
+            const modalContent = document.getElementById('modalContent');
+            const video = document.getElementById('caseVideo');
+            const openBtn = document.getElementById('openCaseVideo');
+            const closeBtn = document.getElementById('closeCaseVideo');
+
+            // Open popup and play video
+            openBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                modal.style.display = 'flex';
+                // Add entry animation
+                setTimeout(() => {
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+                video.play();
+                // Disable background scrolling
+                document.body.style.overflow = 'hidden';
+            });
+
+            // Close popup and pause video
+            function closeModal() {
+                modalContent.classList.add('scale-95', 'opacity-0');
+                modalContent.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    video.pause();
+                    // Restore background scrolling
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+
+            closeBtn.addEventListener('click', closeModal);
+
+            // Close when clicking outside modal
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // Close with ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') {
+                    closeModal();
+                }
+            });
+        </script>
+    </section>
+
+
+    <!-- Application Scenarios Section -->
+    <section id="application" class="py-20 bg-light">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Application Scenarios</h2>
+                <p class="text-gray-600 text-lg">Main application fields of 3D laser scanning technology in building facade data collection</p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="group relative rounded-xl overflow-hidden shadow-lg">
+                    <img src="./Source2/case1.png" alt="Historical building protection and restoration" class="w-full h-80 object-cover transition-custom group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="text-xl font-bold text-white mb-2">Historical Building Protection and Restoration</h3>
+                        <p class="text-white/90">
+                            Precisely record historical building facade details, provide data basis for restoration work, preserve architectural historical information, and support digital archiving.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden shadow-lg">
+                    <img src="./Source2/case2.png" alt="Building renovation and refurbishment" class="w-full h-80 object-cover transition-custom group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="text-xl font-bold text-white mb-2">Building Renovation and Refurbishment</h3>
+                        <p class="text-white/90">
+                            Provide accurate existing facade data for old building renovation, assist in renovation design, and ensure precise integration of new and old structures.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden shadow-lg">
+                    <img src="./Source2/case3.png" alt="Urban renewal and facade improvement" class="w-full h-80 object-cover transition-custom group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="text-xl font-bold text-white mb-2">Urban Renewal and Facade Improvement</h3>
+                        <p class="text-white/90">
+                            Quickly obtain building facade data for entire areas, supporting urban renewal planning, facade improvement design, and effect preview.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden shadow-lg">
+                    <img src="./Source2/case4.png" alt="BIM model construction" class="w-full h-80 object-cover transition-custom group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <h3 class="text-xl font-bold text-white mb-2">BIM Model Construction</h3>
+                        <p class="text-white/90">
+                            Provide accurate facade data for Building Information Modeling (BIM), supporting rapid construction and application of BIM models.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 bg-white rounded-2xl p-8 md:p-12">
+                <h3 class="text-2xl font-bold mb-6 text-center">Typical Case Data Comparison</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-light">
+                                <th class="p-4 border-b">Project Type</th>
+                                <th class="p-4 border-b">Traditional Measurement</th>
+                                <th class="p-4 border-b">3D Laser Scanning</th>
+                                <th class="p-4 border-b">Improvement Ratio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white hover:bg-gray-50">
+                                <td class="p-4 border-b font-medium">Multi-story Building Facade Surveying</td>
+                                <td class="p-4 border-b">3 days</td>
+                                <td class="p-4 border-b">8 hours</td>
+                                <td class="p-4 border-b text-green-600">700%</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-gray-50">
+                                <td class="p-4 border-b font-medium">Historical Building Facade Detailed Surveying</td>
+                                <td class="p-4 border-b">10 days</td>
+                                <td class="p-4 border-b">2 days</td>
+                                <td class="p-4 border-b text-green-600">400%</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-gray-50">
+                                <td class="p-4 border-b font-medium">High-rise Building Facade Measurement</td>
+                                <td class="p-4 border-b">Difficult to complete</td>
+                                <td class="p-4 border-b">1.5 days</td>
+                                <td class="p-4 border-b text-green-600">Feasible solution</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-gray-50">
+                                <td class="p-4 font-medium">Building Complex Facade Batch Surveying</td>
+                                <td class="p-4">15 days</td>
+                                <td class="p-4">3 days</td>
+                                <td class="p-4 text-green-600">400%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-gradient-primary text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">Contact for Consultation</h2>
+                <p class="text-white/80 text-lg">If you have any questions or project requirements, please contact us for detailed solutions</p>
+                <div class="w-20 h-1 bg-white/50 mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Obtain Customized Solutions</h3>
+                    <p class="text-white/80 mb-8">
+                        Our technical experts will provide professional 3D laser scanning data collection solutions based on your specific project requirements, including equipment selection, process design, data processing, and result delivery.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-phone text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Phone Consultation</h4>
+                                <p class="text-white/80">+65 8004922588, +1 833-330-6660</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-envelope text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Email</h4>
+                                <p class="text-white/80">contact@FJDynamics.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-map-marker text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Company Address</h4>
+                                <p class="text-white/80">15 Scotts Road, #03-12, Singapore</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-xl">
+                    <form>
+                        <h4 class="text-xl font-bold text-dark mb-6">Send Inquiry Information</h4>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-gray-700 mb-1">Name</label>
+                                <input type="text" id="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Please enter your name">
+                            </div>
+
+                            <div>
+                                <label for="phone" class="block text-gray-700 mb-1">Phone</label>
+                                <input type="tel" id="phone" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Please enter your contact phone number">
+                            </div>
+
+                            <div>
+                                <label for="email" class="block text-gray-700 mb-1">Email</label>
+                                <input type="email" id="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Please enter your email address">
+                            </div>
+
+                            <div>
+                                <label for="project" class="block text-gray-700 mb-1">Project Type</label>
+                                <select id="project" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">Please select project type</option>
+                                    <option value="historical">Historical Building Protection</option>
+                                    <option value="renovation">Building Renovation</option>
+                                    <option value="urban">Urban Renewal</option>
+                                    <option value="bim">BIM Model Construction</option>
+                                    <option value="other">Other Projects</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="message" class="block text-gray-700 mb-1">Project Requirement Description</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Please briefly describe your project requirements"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition-custom font-medium">
+                                Submit Inquiry
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa fa-cube text-primary text-2xl"></i>
+                        <span class="text-xl font-bold">FJDynamics</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Focused on the application of 3D laser scanning technology in the construction field, providing customers with high-precision and efficient data collection solutions.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-custom">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-custom">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-custom">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#overview" class="text-gray-400 hover:text-primary transition-custom">Technology Overview</a></li>
+                        <li><a href="#technology" class="text-gray-400 hover:text-primary transition-custom">Technical Principles</a></li>
+                        <li><a href="#process" class="text-gray-400 hover:text-primary transition-custom">Workflow</a></li>
+                        <li><a href="#advantages" class="text-gray-400 hover:text-primary transition-custom">Technical Advantages</a></li>
+                        <li><a href="#cases" class="text-gray-400 hover:text-primary transition-custom">Practical Cases</a></li>
+                        <li><a href="#application" class="text-gray-400 hover:text-primary transition-custom">Application Scenarios</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Service Items</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-custom">Building Facade Scanning</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-custom">3D Modeling Services</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-custom">BIM Model Construction</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-custom">Point Cloud Data Processing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-custom">Technical Training & Consultation</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Contact Us</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-map-marker text-primary mt-1"></i>
+                            <span class="text-gray-400">15 Scotts Road, #03-12, Singapore</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-phone text-primary mt-1"></i>
+                            <span class="text-gray-400">+65 8004922588, +1 833-330-6660</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-envelope text-primary mt-1"></i>
+                            <span class="text-gray-400">contact@FJDynamics.com</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa fa-clock-o text-primary mt-1"></i>
+                            <span class="text-gray-400">Monday to Friday 9:00-18:00</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                <p>© 2025 FJDynamics All Rights Reserved</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-custom z-50">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+        });
+
+        // Back to Top Button
+        const backToTopButton = document.getElementById('back-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.add('opacity-0', 'invisible');
+                backToTopButton.classList.remove('opacity-100', 'visible');
+            }
+        });
+
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                // Close mobile menu
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Traditional Measurement vs 3D Laser Scanning Comparison Chart
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        const comparisonChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Efficiency', 'Accuracy', 'Data Integrity', 'Safety', 'Cost-Effectiveness'],
+                datasets: [
+                    {
+                        label: 'Traditional Measurement',
+                        data: [30, 50, 40, 45, 60],
+                        backgroundColor: 'rgba(203, 213, 225, 0.7)',
+                        borderColor: 'rgba(203, 213, 225, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '3D Laser Scanning',
+                        data: [90, 95, 90, 85, 80],
+                        backgroundColor: 'rgba(22, 93, 255, 0.7)',
+                        borderColor: 'rgba(22, 93, 255, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Performance Score'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
